@@ -17,7 +17,7 @@ As a Model UN delegate, I know how hard it is to research a country's position. 
 ## Key findings
 The biggest spikes happened when something big happened **just before** the General Debate:
 - **Terrorism:** 9% of speeches in 1970 → 72% in 1972, weeks after the Munich Olympics attack, and 100% in 2001, after 9/11
-- **Nuclear:** 87% in 1996, when the Nuclear-Test-Ban Treaty was signed during debate week
+- **Nuclear:** 86% in 1996, when the Nuclear-Test-Ban Treaty was signed during debate week
 - **Climate change:** 14% in 2006 → 84% in 2007, after a UN climate summit held the day before the debate
 - **Refugees:** an all-time high of 63% in 2016, after a UN refugee summit held the day before the debate
 - **Pandemic:** 4% in 2019 → 97% in 2020, during COVID-19
