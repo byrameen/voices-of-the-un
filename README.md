@@ -1,6 +1,6 @@
 # Voices of the UN
 
-**🌐 Live site: https://orientalist02-maker.github.io/voices-of-the-un/**
+**🌐 Live site: https://byrameen.github.io/voices-of-the-un/**
 
 An interactive website that explores 11,141 speeches given at the UN General Assembly's General Debate from 1946 to 2025: what countries talk about, how that has changed, and why topics suddenly spike.
 
