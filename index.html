@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Voices of the UN</title>
-  <meta name="description" content="An interactive look at 10,568 UN General Debate speeches from 1946 to 2022: what countries talk about, and why topics suddenly spike.">
+  <meta name="description" content="An interactive look at every UN General Debate speech since 1946: what countries talk about, and why topics suddenly spike.">
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -127,7 +127,7 @@
   </style>
   <header class="hero">
     <div id="globe" class="globe" aria-label="3D globe of Earth with a point on every UN member state, sized by how often its speeches mention the chosen topic"></div>
-    <div class="hud tl">● LIVE&nbsp;&nbsp;UN GENERAL DEBATE · 1946–2022</div>
+    <div class="hud tl">● LIVE&nbsp;&nbsp;UN GENERAL DEBATE · 1946–<span class="d-last">2025</span></div>
     <div class="zoom" role="group" aria-label="Zoom the globe"><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="zoomOut" type="button" aria-label="Zoom out">−</button></div>
     <div class="country-card" id="countryCard" hidden></div>
     <div class="hud br" id="hudCoords">LAT 30.375°N&nbsp;&nbsp;LNG 69.345°E</div>
@@ -135,10 +135,10 @@
       <div class="hero-text">
         <div class="label">A data project on UN General Debate speeches</div>
         <h1>What happens <span class="red">just before</span> the UN General Debate shapes what the whole world talks about.</h1>
-        <p>Every September, every UN member state gives a speech. I counted the words in 75 years of them. Topics don't rise slowly: they spike when a shock hits, or when the UN holds a summit the day before.</p>
+        <p>Every September, every UN member state gives a speech. I counted the words in <span class="d-span">80</span> years of them. Topics don't rise slowly: they spike when a shock hits, or when the UN holds a summit the day before.</p>
         <div class="chips" id="chips" role="group" aria-label="Topic shown on the globe"></div>
         <div class="stats">
-          <div><strong>10,568</strong>speeches</div>
+          <div><strong class="d-total">11,141</strong>speeches</div>
           <div><strong>193</strong>member states today</div>
           <div><strong>40</strong>topics tracked</div>
         </div>
@@ -186,7 +186,7 @@
     <p class="intro">Some spikes came from events nobody planned. Others came from summits the UN itself scheduled right before the debate. Click a card to explore it.</p>
     <figure class="spikes-chart" style="margin:0 0 24px">
       <div class="box"><canvas id="heroChart"></canvas></div>
-      <figcaption class="cap">Share of speeches mentioning each topic, 1946–2022. Dots mark the biggest spikes.</figcaption>
+      <figcaption class="cap">Share of speeches mentioning each topic, 1946–<span class="d-last">2025</span>. Dots mark the biggest spikes.</figcaption>
     </figure>
     <div class="cards" id="cards"></div>
   </section>
@@ -352,7 +352,7 @@
     <p class="intro">Pakistan has spoken at every General Debate since joining the UN in 1947. Here is how its speeches compare with everyone else's.</p>
     <div class="pak">
       <div class="facts">
-        <div><strong>75</strong><span>speeches, one every year from 1948 to 2022, never missing a debate</span></div>
+        <div><strong class="d-pak">78</strong><span>speeches, one every year from 1948 to <span class="d-last">2025</span>, never missing a debate</span></div>
         <div><strong>1948</strong><span>first speech, by Sir Muhammad Zafrullah Khan, Pakistan's first foreign minister. That year the session met in Paris.</span></div>
         <div><strong>1998</strong><span>India and Pakistan both test nuclear weapons in May. Mentions of "nuclear" rise across the UN that September.</span></div>
       </div>
@@ -443,7 +443,7 @@
     <div class="cols">
       <div>
         <h3>Data</h3>
-        <p>The UN General Debate Corpus: English transcripts of 10,568 speeches, 1946–2022, created by Alexander Baturo, Niheer Dasandi and Slava Jankin.</p>
+        <p>The UN General Debate Corpus: English transcripts of <span class="d-total">11,141</span> speeches, 1946–<span class="d-last">2025</span>, created by Alexander Baturo, Niheer Dasandi and Slava Jankin.</p>
       </div>
       <div>
         <h3>Counting</h3>
@@ -586,6 +586,17 @@
     }
 
 
+
+
+    // ---------- Keep the numbers in the text in step with the data files ----------
+    function fillCounts(years, C) {
+      const set = (cls, v) => document.querySelectorAll("." + cls).forEach(el => el.textContent = v);
+      if (years) { set("d-last", years[years.length - 1]); set("d-span", years[years.length - 1] - years[0] + 1); }
+      if (C) {
+        set("d-total", Object.values(C.countries).reduce((a, c) => a + c.speeches, 0).toLocaleString("en-US"));
+        if (C.countries.PAK) set("d-pak", C.countries.PAK.speeches);
+      }
+    }
 
     // ---------- Up / down section navigation, glide-in sections, globe scroll effect ----------
     (function sectionNav() {
@@ -920,7 +931,7 @@
       }).catch(() => { box.insertAdjacentHTML("beforeend", "<p class='hint'>The world map could not load.</p>"); });
     }
 
-    fetch("un_countries.json").then(r => r.json()).then(C => { drawFlags(C); startMap(C); startGlobe(C); startBriefing(C); })
+    fetch("un_countries.json").then(r => r.json()).then(C => { fillCounts(null, C); drawFlags(C); startMap(C); startGlobe(C); startBriefing(C); })
       .catch(() => { document.getElementById("mapBox").insertAdjacentHTML("beforeend", "<p class='hint'>Add un_countries.json to the repo to see the map.</p>"); });
 
     // ---------- Chart look ----------
@@ -940,6 +951,7 @@
       const W = data.words;
       const at = (word, year, key = "share") => W[word][key][years.indexOf(year)];
       riseWords(W);
+      fillCounts(years, null);
 
       // ----- Hero chart: the five stories on one chart -----
       const heroWords = [
