@@ -2,7 +2,7 @@
 
 **🌐 Live site: https://orientalist02-maker.github.io/voices-of-the-un/**
 
-An interactive website that explores 10,568 speeches given at the UN General Assembly's General Debate from 1946 to 2022: what countries talk about, how that has changed, and why topics suddenly spike.
+An interactive website that explores 11,141 speeches given at the UN General Assembly's General Debate from 1946 to 2025: what countries talk about, how that has changed, and why topics suddenly spike.
 
 ## Why I made this
 As a Model UN delegate, I know how hard it is to research a country's position. We search Google again and again, read long speeches and end up guessing. With this tool, a delegate, or anyone curious about a country, can pick a country and a topic and see within seconds what that country has actually said over the years.
@@ -39,12 +39,12 @@ Some spikes came from shocks nobody planned. Others came from summits the UN sch
 - `A.json` to `Z.json`: speech quotes and latest speeches for each country (used by the briefing)
 
 ## Data
-This project uses the **UN General Debate Corpus (UNGDC)**: English transcripts of 10,568 speeches given by UN member states at the General Debate, 1946–2022.
+This project uses the **UN General Debate Corpus (UNGDC)**: English transcripts of 11,141 speeches given by UN member states at the General Debate, 1946–2025.
 
 **Original dataset by:** Alexander Baturo, Niheer Dasandi and Slava Jankin.
 Paper: Jankin, Baturo & Dasandi (2025), "Words to unite nations: The complete United Nations General Debate Corpus, 1946–present", *Journal of Peace Research*.
 
-**Copy used here:** https://github.com/jihyeonbae/UNGDC (file: `data/interim/UNGDC.rds`). The raw dataset is not included in this repo.
+**Version used here:** Harvard Dataverse, version 14 (March 2026), file `UNGDC_1946-2025.tar.gz`, https://doi.org/10.7910/DVN/0TJX8Y (licence: CC0 1.0). The raw dataset is not included in this repo.
 
 **Images:** Earth imagery from NASA's Blue Marble. General Assembly hall photo by Patrick Gruban, CC BY-SA 2.0, via Wikimedia Commons. Flags from flagcdn.com.
 
