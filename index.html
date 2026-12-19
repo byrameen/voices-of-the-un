@@ -79,13 +79,14 @@
     .hud.tl::first-letter { color: var(--red); }
     .hud.br { bottom: 18px; right: max(20px, calc((100vw - 1120px) / 2 + 20px)); }
     .globe-key { align-self: flex-end; font-size: 13px; color: #9aa6b8; max-width: 260px; text-align: right; }
-    .pin { pointer-events: auto; cursor: pointer; position: relative; width: 22px; transform: translateY(-50%); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+    .pin { pointer-events: none; position: relative; width: 26px; transform: translateY(-50%); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); animation: pop .25s ease-out; }
+    @keyframes pop { from { transform: translateY(-80%) scale(.4); opacity: 0; } to { transform: translateY(-50%) scale(1); opacity: 1; } }
     .pin svg { width: 100%; height: auto; display: block; }
     .pin span { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); white-space: nowrap; font: 12px/1 "Inter Tight", sans-serif; color: #f4efe2; background: rgba(0,0,0,.85); padding: 4px 6px; border-radius: 4px; opacity: 0; transition: opacity .15s; }
     .pin:hover span { opacity: 1; }
     .pin.big { width: 36px; animation: drop .6s cubic-bezier(.3,1.6,.5,1); }
     @keyframes drop { from { transform: translateY(-160%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .pin.big { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .pin, .pin.big { animation: none; } }
     .zoom { position: absolute; z-index: 3; right: max(20px, calc((100vw - 1120px) / 2 + 20px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
     .zoom button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #2e2e2e; background: rgba(0,0,0,.6); color: var(--ink); font-size: 22px; cursor: pointer; }
     .zoom button:hover, .zoom button:focus-visible { border-color: #fff; color: #fff; outline: none; }
@@ -98,7 +99,7 @@
     .cc-num small { display: block; font-size: 13px; color: var(--mute); }
     .cc-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); padding-top: 7px; margin-top: 7px; }
     .cc-row b { font-weight: 500; color: var(--ink); }
-    .globe-tip { background: #f4efe2; color: #111; padding: 8px 10px; border-radius: 6px; font: 14px/1.3 "Inter Tight", sans-serif; }
+    .globe-tip { margin-top: 64px; background: #f4efe2; color: #111; padding: 8px 10px; border-radius: 6px; font: 14px/1.3 "Inter Tight", sans-serif; }
     .globe-tip img { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
     @media (max-width: 860px) {
       .hero { min-height: 0; }
@@ -511,7 +512,7 @@
       const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
       const flagImg = iso2 => iso2 ? `<img src="https://flagcdn.com/w40/${esc(iso2)}.png" alt="">` : "";
       const TOPICS = ["nuclear", "terrorism", "climate change", "refugee", "pandemic", "human rights"];
-      let topic = "nuclear", picked = null, resumeTimer = null;
+      let topic = "nuclear", picked = null, hovered = null, resumeTimer = null;
 
       WORLD.then(world => {
         const byId = {};
@@ -543,7 +544,7 @@
           box.className = "pin" + (big ? " big" : "");
           box.title = d.name;
           box.innerHTML = `<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 33C12 33 2 19.5 2 12a10 10 0 0 1 20 0c0 7.5-10 21-10 21z" fill="#e4483e" stroke="#7a1410" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>` +
-            (big ? "" : `<span>${esc(d.name)}</span>`);
+            "";
           box.addEventListener("click", e => { e.stopPropagation(); pick(d.code); });
           return box;
         }
@@ -566,6 +567,8 @@
           .onPolygonHover(f => {
             globe.polygonStrokeColor(g => g === f ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.14)");
             el.style.cursor = f ? "pointer" : "grab";
+            const code = f && byId[f.id];
+            if (code !== hovered) { hovered = code || null; drawPins(); }
           })
           .onPolygonClick(f => { if (byId[f.id]) pick(byId[f.id]); })
           // red pins
@@ -589,9 +592,11 @@
         globe.pointOfView({ lat: 22, lng: 60, altitude: wide() ? 2.7 : 2.4 });
 
         function drawPins() {
-          const top = ranked().slice(0, 8);
-          if (picked && !top.includes(picked)) top.push(picked);
-          globe.htmlElementsData(top.map(code => ({ ...places[code], big: code === picked })));
+          // a red pin pops up on the country under the cursor, and stays on a clicked country
+          const show = [];
+          if (picked && places[picked]) show.push(picked);
+          if (hovered && hovered !== picked && places[hovered]) show.push(hovered);
+          globe.htmlElementsData(show.map(code => ({ ...places[code], big: code === picked })));
           globe.ringsData(picked ? [places[picked]] : []).ringLat("lat").ringLng("lng");
           globe.polygonCapColor(globe.polygonCapColor());
         }
@@ -629,7 +634,7 @@
           drawPins();
           card();
           const top = ranked().slice(0, 3).map(c => places[c].name).join(", ");
-          document.getElementById("globeKey").textContent = `Red pins mark the 8 countries that mention "${topic}" most (top 3: ${top}). Click any country to fly to it.`;
+          document.getElementById("globeKey").textContent = `Move over the globe to drop a pin on any country. Click to fly there. Most mentions of "${topic}": ${top}.`;
           document.querySelectorAll("#chips button").forEach(b => b.classList.toggle("on", b.dataset.t === topic));
         }
         const chips = document.getElementById("chips");
