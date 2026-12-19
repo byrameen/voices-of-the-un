@@ -177,11 +177,14 @@
     .card p { margin: 0; color: var(--soft); font-size: 15px; }
     .card .spark { height: 60px; margin-top: auto; padding-top: 6px; }
     .card .go { font-size: 13px; color: var(--mute); }
+    .card.wide { grid-column: 1 / -1; }
+    .card.wide p { max-width: 720px; }
+    .card.wide .spark { height: 80px; }
     @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
   </style>
   <section id="stories" class="section">
-    <div class="label">Six spikes</div>
+    <div class="label">Seven spikes</div>
     <h2>Two kinds of spike: shocks, and summits</h2>
     <p class="intro">Some spikes came from events nobody planned. Others came from summits the UN itself scheduled right before the debate. Click a card to explore it.</p>
     <figure class="spikes-chart" style="margin:0 0 24px">
@@ -497,7 +500,8 @@
       "terrorism": { 1972: "Munich Olympics attack, weeks before the debate", 2001: "9/11 attacks; the debate was postponed to November" },
       "nuclear": { 1963: "After the Cuban Missile Crisis and the first treaty limiting nuclear tests", 1996: "Nuclear-Test-Ban Treaty signed during debate week", 1998: "India and Pakistan test nuclear weapons in May", 2017: "North Korea's biggest nuclear test; UN adopts a ban treaty", 2022: "Russia invades Ukraine and warns it could use nuclear weapons" },
       "refugee": { 1967: "Six-Day War displaces hundreds of thousands of Palestinians", 2016: "UN refugee summit on 19 September, the day before the debate" },
-      "pandemic": { 2009: "Swine flu pandemic", 2020: "COVID-19 pandemic" }
+      "pandemic": { 2009: "Swine flu pandemic", 2020: "COVID-19 pandemic" },
+      "artificial intelligence": { 2023: "First General Debate after ChatGPT was released in November 2022" }
     };
 
     // ---------- Story cards ----------
@@ -507,7 +511,8 @@
       { word: "nuclear", year: 1996, type: "Treaty", title: "Test ban, 1996", text: "Countries signed the Nuclear-Test-Ban Treaty in the same week as the debate." },
       { word: "climate change", year: 2007, type: "UN summit", title: "Climate, 2007", text: "Up from 14% in 2006. The UN held a climate summit the day before the debate." },
       { word: "refugee", year: 2016, type: "UN summit", title: "Refugees, 2016", text: "The all-time high, after the Syrian crisis and a UN refugee summit the day before." },
-      { word: "pandemic", year: 2020, type: "Shock", title: "COVID-19, 2020", text: "From 4% in 2019. It peaked at 99% in 2021 and fell to 80% by 2022." }
+      { word: "pandemic", year: 2020, type: "Shock", title: "COVID-19, 2020", text: "From 4% in 2019. It peaked at 99% in 2021 and fell to 80% by 2022." },
+      { word: "artificial intelligence", year: 2023, type: "New technology", wide: true, title: "Artificial intelligence, 2023", text: "From about 3% in 2022. ChatGPT was released in November 2022, and by 2025 about 28% of speeches mentioned AI: a brand-new topic becoming a major one." }
     ];
 
     // ---------- Pakistan vs other countries (from my notebook) ----------
@@ -985,7 +990,7 @@
       // ----- Story cards with mini charts -----
       const cards = document.getElementById("cards");
       cards.innerHTML = STORIES.map((s, i) => `
-        <button class="card" type="button" data-word="${s.word}">
+        <button class="card${s.wide ? " wide" : ""}" type="button" data-word="${s.word}">
           <span class="word">${s.type} · "${s.word}"</span>
           <span class="num">${Math.round(at(s.word, s.year))}%<small>in ${s.year}</small></span>
           <h3>${s.title}</h3>
