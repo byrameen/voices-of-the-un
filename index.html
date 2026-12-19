@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<script>document.documentElement.classList.add("js")</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,14 +57,14 @@
   <nav><div class="inner">
     <b>Voices of the UN</b>
     <span class="links">
-      <a href="#stories">Stories</a><a href="#explore">Explore</a><a href="#map">Map</a><a href="#pakistan">Pakistan</a><a href="#method">Method</a>
+      <a href="#stories">Stories</a><a href="#briefing">Briefing</a><a href="#explore">Explore</a><a href="#map">Map</a><a href="#pakistan">Pakistan</a><a href="#method">Method</a>
     </span>
   </div></nav>
 
   <!-- HERO -->
   <style>
     .hero { position: relative; min-height: min(92vh, 860px); overflow: hidden; background: #000; }
-    .globe { position: absolute; inset: 0; }
+    .globe { position: absolute; inset: 0; transform-origin: 60% 50%; will-change: transform, opacity; }
     @media (min-width: 861px) { .globe { left: 30%; right: -14%; } }
     .globe canvas { display: block; }
     .hero-inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: clamp(56px, 9vh, 110px) 20px 40px; pointer-events: none; min-height: min(92vh, 860px); display: flex; flex-direction: column; justify-content: space-between; }
@@ -99,6 +100,7 @@
     .cc-num small { display: block; font-size: 13px; color: var(--mute); }
     .cc-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); padding-top: 7px; margin-top: 7px; }
     .cc-row b { font-weight: 500; color: var(--ink); }
+    .cc-read { margin-top: 12px; width: 100%; min-height: 40px; font: inherit; font-size: 14px; background: #fff; color: #000; border: 0; border-radius: 6px; cursor: pointer; }
     .globe-tip { margin-top: 64px; background: #f4efe2; color: #111; padding: 8px 10px; border-radius: 6px; font: 14px/1.3 "Inter Tight", sans-serif; }
     .globe-tip img { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
     @media (max-width: 860px) {
@@ -234,6 +236,58 @@
     </div>
   </section>
 
+  <!-- COUNTRY BRIEFING (for MUN delegates) -->
+  <style>
+    #briefing { border-top: 1px solid var(--line); }
+    .brief-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 26px; }
+    .brief-controls label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--mute); }
+    .brief-controls input { font: inherit; font-size: 16px; padding: 10px 14px; background: #0f0f0f; color: var(--ink); border: 1px solid #2e2e2e; border-radius: 8px; min-height: 44px; min-width: 220px; }
+    .brief-controls input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .brief { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; }
+    .brief-side { position: sticky; top: 76px; display: grid; gap: 14px; }
+    .brief-flag { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 300; line-height: 1.15; }
+    .brief-flag img { width: 44px; height: 30px; object-fit: cover; border-radius: 3px; }
+    .brief-stat { border-top: 1px solid var(--line); padding-top: 10px; }
+    .brief-stat strong { display: block; font-size: 30px; font-weight: 300; }
+    .brief-stat span { font-size: 14px; color: var(--soft); }
+    .quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .quote { background: var(--card); border-radius: 8px; padding: 16px 18px; border-left: 3px solid var(--red); }
+    .quote p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.6; }
+    .quote mark { background: rgba(228,72,62,.28); color: #fff; padding: 0 2px; border-radius: 2px; }
+    .quote footer { background: none; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--mute); }
+    .quote button, .speech-tabs button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid #2e2e2e; border-radius: 6px; padding: 0 12px; min-height: 34px; cursor: pointer; }
+    .quote button:hover, .speech-tabs button:hover, .speech-tabs button.on { border-color: #fff; }
+    .empty { color: var(--mute); font-size: 15px; padding: 18px; border: 1px dashed #2e2e2e; border-radius: 8px; }
+    .speech-box { margin-top: 30px; }
+    .speech-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .speech-text { max-height: 460px; overflow-y: auto; background: #070707; border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; }
+    .speech-text p { margin: 0 0 12px; color: var(--soft); font-size: 15.5px; }
+    .brief h3 { font-size: 20px; font-weight: 500; margin: 0 0 12px; }
+    @media (max-width: 860px) { .brief { grid-template-columns: 1fr; } .brief-side { position: static; } .brief-controls input { min-width: 0; width: 100%; } .brief-controls label { flex: 1 1 100%; } }
+  </style>
+  <section id="briefing" class="section">
+    <div class="label">Country briefing · for MUN delegates</div>
+    <h2>What did your country actually say?</h2>
+    <p class="intro">Pick the country you represent and a topic. You'll see its own words from the General Debate, newest first, ready to quote in your position paper. You can also read its latest full speeches.</p>
+    <div class="brief-controls">
+      <label>Country <select id="bCountry"></select></label>
+      <label>Topic <select id="bTopic"></select></label>
+      <label>Or search its latest speeches <input id="bSearch" type="search" placeholder="e.g. water, debt, youth" autocomplete="off"></label>
+    </div>
+    <div class="brief">
+      <aside class="brief-side" id="bSide"></aside>
+      <div>
+        <h3 id="bQuotesTitle">Quotes</h3>
+        <ul class="quotes" id="bQuotes"></ul>
+        <div class="speech-box">
+          <h3>Read the latest full speeches</h3>
+          <div class="speech-tabs" id="bTabs"></div>
+          <div class="speech-text" id="bSpeech"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- WORLD MAP -->
   <style>
     .map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
@@ -313,7 +367,9 @@
   <!-- METHOD -->
   <style>
     #method { border-top: 1px solid var(--line); }
-    .method-hall { max-width: 620px; margin-bottom: 34px; }
+    .method-hall { max-width: 760px; margin-bottom: 34px; }
+    .hall-photo img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    .hall-photo figcaption { font-size: 12px; color: var(--mute); margin-top: 6px; }
     .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
     .cols h3 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
     .cols p, .cols li { color: var(--soft); font-size: 15px; margin: 0 0 8px; }
@@ -324,6 +380,11 @@
     <div class="label">Method</div>
     <h2>How this was made</h2>
     <div class="method-hall">
+      <figure class="hall-photo" id="hallPhoto" style="margin:0 0 12px">
+        <img src="images/hall.jpg" alt="The UN General Assembly hall in New York" onerror="document.getElementById('hallPhoto').remove(); document.getElementById('hallDrawing').hidden = false;">
+        <figcaption id="hallCredit">Photo: PHOTOGRAPHER NAME, LICENCE, via Wikimedia Commons</figcaption>
+      </figure>
+      <div id="hallDrawing" hidden>
     <figure class="hall" style="margin:0 0 30px" aria-label="Illustration of the UN General Assembly hall, with words from the speeches rising from the podium">
       <svg viewBox="0 0 600 440" role="img">
         <title>Drawing of the General Assembly hall: curved gold walls, a dome of lights, rows of seats and words rising from the speaker's podium</title>
@@ -376,7 +437,8 @@
         <g id="words" font-family="Inter Tight, sans-serif" text-anchor="middle"></g>
       </svg>
     </figure>
-      <p class="label">The General Assembly hall in New York, where every speech in this dataset was given (my own drawing). The words rising from the podium are sized by their highest peak.</p>
+      </div>
+      <p class="label">The General Assembly hall in New York, where every speech in this dataset was given.</p>
     </div>
     <div class="cols">
       <div>
@@ -399,6 +461,29 @@
     <span>Made by Rameen. Analysis in Python (pandas), site in JavaScript (Chart.js). I used Claude (AI) as a tutor for coding guidance and editing.</span>
     <a href="https://github.com/orientalist02-maker/voices-of-the-un">Code on GitHub</a>
   </div></footer>
+
+  <!-- UP / DOWN SECTION NAVIGATION -->
+  <style>
+    .sec-nav { position: fixed; z-index: 20; right: 18px; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .sec-nav button.arrow { width: 46px; height: 46px; border-radius: 50%; border: 1px solid #2e2e2e; background: rgba(0,0,0,.7); backdrop-filter: blur(6px); color: #f5f5f3; font-size: 18px; cursor: pointer; transition: border-color .2s, transform .2s, opacity .2s; }
+    .sec-nav button.arrow:hover, .sec-nav button.arrow:focus-visible { border-color: #fff; transform: scale(1.08); outline: none; }
+    .sec-nav button.arrow:disabled { opacity: .25; cursor: default; transform: none; }
+    .dots { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
+    .dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid #555; background: transparent; cursor: pointer; position: relative; transition: background .25s, border-color .25s, transform .25s; }
+    .dots button.on { background: var(--red); border-color: var(--red); transform: scale(1.3); }
+    .dots button span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 12px; color: #f5f5f3; background: rgba(0,0,0,.85); padding: 3px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+    .dots button:hover span, .dots button:focus-visible span { opacity: 1; }
+    @media (max-width: 640px) { .dots { display: none; } .sec-nav { right: 12px; bottom: 14px; } }
+    /* sections glide in as you scroll */
+    .js .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+    .js .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; transition: none; } }
+  </style>
+  <div class="sec-nav" aria-label="Move between sections">
+    <button class="arrow" id="secUp" type="button" aria-label="Previous section">↑</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="secDown" type="button" aria-label="Next section">↓</button>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
@@ -500,6 +585,54 @@
       }).join("");
     }
 
+
+
+    // ---------- Up / down section navigation, glide-in sections, globe scroll effect ----------
+    (function sectionNav() {
+      const ids = [["top", "Globe"], ["stories", "Stories"], ["explore", "Explore"], ["briefing", "Country briefing"], ["map", "World map"], ["pakistan", "Pakistan"], ["method", "Method"]];
+      document.querySelector(".hero").id = "top";
+      const secs = ids.map(([id]) => document.getElementById(id));
+      const dots = document.getElementById("dots");
+      dots.innerHTML = ids.map(([id, name], i) => `<button type="button" data-i="${i}" aria-label="Go to ${name}"><span>${name}</span></button>`).join("");
+      let current = 0;
+      const go = i => {
+        i = Math.max(0, Math.min(secs.length - 1, i));
+        const y = secs[i].getBoundingClientRect().top + window.scrollY - (i ? 56 : 0);
+        window.scrollTo({ top: y, behavior: "smooth" });
+      };
+      document.getElementById("secUp").addEventListener("click", () => go(current - 1));
+      document.getElementById("secDown").addEventListener("click", () => go(current + 1));
+      dots.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); });
+      document.addEventListener("keydown", e => {
+        if (e.target.closest("input, select, textarea")) return;
+        if (e.key === "PageDown") { e.preventDefault(); go(current + 1); }
+        if (e.key === "PageUp") { e.preventDefault(); go(current - 1); }
+      });
+      function update() {
+        const mid = window.innerHeight * 0.4;
+        secs.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= mid) current = i; });
+        dots.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === current));
+        document.getElementById("secUp").disabled = current === 0 && window.scrollY < 10;
+        document.getElementById("secDown").disabled = current === secs.length - 1;
+        // the globe drifts away as you scroll down, and comes back as you scroll up
+        const hero = secs[0], g = document.getElementById("globe");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && window.innerWidth > 860) {
+          const p = Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+          g.style.transform = `translateY(${p * 120}px) scale(${1 - p * 0.25})`;
+          g.style.opacity = String(1 - p * 0.7);
+        }
+      }
+      window.addEventListener("scroll", update, { passive: true });
+      update();
+
+      // glide each block in the first time it comes into view
+      const blocks = document.querySelectorAll(".section > .label, .section > h2, .section > .intro, .cards, .spikes-chart, #explore .wrap, .map-wrap, .pak, .method-hall, .cols, .flags-band");
+      blocks.forEach(b => b.classList.add("reveal"));
+      if (!("IntersectionObserver" in window)) { blocks.forEach(b => b.classList.add("in")); return; }
+      const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });
+      blocks.forEach(b => io.observe(b));
+      setTimeout(() => blocks.forEach(b => { if (b.getBoundingClientRect().top < window.innerHeight) b.classList.add("in"); }), 300);
+    })();
 
     // ---------- 3D globe (NASA Blue Marble photo of Earth) ----------
     const WORLD = fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r => r.json());
@@ -610,7 +743,9 @@
             <div class="cc-name">${flagImg(c.iso2)}${esc(c.name)}</div>
             <div class="cc-num">${val(picked)}<small> mentions of "${esc(topic)}" per 10,000 words</small></div>
             <div class="cc-row"><span>Rank for this topic</span><b>${rank} of ${Object.keys(places).length}</b></div>
-            <div class="cc-row"><span>Speeches in the data</span><b>${c.speeches}</b></div>`;
+            <div class="cc-row"><span>Speeches in the data</span><b>${c.speeches}</b></div>
+            <button type="button" class="cc-read">Read what ${esc(c.name)} said →</button>`;
+          box.querySelector(".cc-read").addEventListener("click", () => window.openBriefing && window.openBriefing(picked));
           box.querySelector(".x").addEventListener("click", () => { picked = null; drawPins(); card(); ctl.autoRotate = !still; globe.pointOfView({ altitude: wide() ? 2.7 : 2.4 }, 900); });
         }
 
@@ -642,6 +777,94 @@
         chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { topic = b.dataset.t; show(); } });
         show();
       });
+    }
+
+
+    // ---------- Country briefing: real quotes from each country's speeches ----------
+    function startBriefing(C) {
+      const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      const bCountry = document.getElementById("bCountry"), bTopic = document.getElementById("bTopic"), bSearch = document.getElementById("bSearch");
+      const codes = Object.keys(C.countries).filter(c => C.countries[c].speeches >= 3).sort((a, b) => C.countries[a].name.localeCompare(C.countries[b].name));
+      codes.forEach(c => bCountry.add(new Option(C.countries[c].name, c)));
+      Object.keys(C.rates).forEach(t => bTopic.add(new Option(t, t)));
+      bCountry.value = "PAK"; bTopic.value = "nuclear";
+      const cache = {};
+      let data = null, speechIndex = 0;
+
+      const highlight = (text, word) => {
+        const safe = esc(text);
+        if (!word) return safe;
+        const re = new RegExp("\\b(" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\w*)", "gi");
+        return safe.replace(re, "<mark>$1</mark>");
+      };
+
+      function side() {
+        const code = bCountry.value, c = C.countries[code], t = bTopic.value;
+        const row = C.rates[t][code], mine = row ? row[row.length - 1] : 0;
+        const all = Object.values(C.rates[t]).map(r => r[r.length - 1]).filter(v => v != null);
+        const avg = all.reduce((a, b) => a + b, 0) / all.length;
+        const rank = Object.keys(C.rates[t]).sort((a, b) => C.rates[t][b].at(-1) - C.rates[t][a].at(-1)).indexOf(code) + 1;
+        const ratio = avg ? mine / avg : 0;
+        document.getElementById("bSide").innerHTML = `
+          <div class="brief-flag">${c.iso2 ? `<img src="https://flagcdn.com/w80/${esc(c.iso2)}.png" alt="" onerror="this.remove()">` : ""}<span>${esc(c.name)}</span></div>
+          <div class="brief-stat"><strong>${c.speeches}</strong><span>General Debate speeches in the data</span></div>
+          <div class="brief-stat"><strong>${mine}</strong><span>mentions of "${esc(t)}" per 10,000 words (${ratio >= 1 ? (ratio).toFixed(1) + "× the" : "below the"} average country)</span></div>
+          <div class="brief-stat"><strong>#${rank}</strong><span>of ${Object.keys(C.rates[t]).length} countries for this topic</span></div>`;
+      }
+
+      function quotes() {
+        const list = document.getElementById("bQuotes"), name = C.countries[bCountry.value].name;
+        const q = bSearch.value.trim().toLowerCase();
+        let items = [];
+        if (q.length >= 3) {
+          // search inside the latest full speeches
+          data.speeches.forEach(([year, paras]) => paras.forEach(p => {
+            p.split(/(?<=[.!?])\s+/).forEach(s => { if (s.toLowerCase().includes(q) && s.length > 30) items.push([year, s]); });
+          }));
+          items = items.slice(0, 12);
+          document.getElementById("bQuotesTitle").textContent = `"${bSearch.value.trim()}" in ${name}'s latest speeches`;
+        } else {
+          items = data.quotes[bTopic.value] || [];
+          document.getElementById("bQuotesTitle").textContent = `What ${name} said about "${bTopic.value}"`;
+        }
+        const word = q.length >= 3 ? q : bTopic.value;
+        list.innerHTML = items.length ? items.map(([year, s]) => `
+          <li class="quote"><p>“${highlight(s, word)}”</p>
+            <footer><span>${esc(name)}, UN General Debate, ${year}</span><button type="button" data-copy="${esc(`“${s}” (${name}, UN General Debate, ${year})`)}">Copy quote</button></footer></li>`).join("")
+          : `<li class="empty">No mention found. Try another topic, or search a word in the box above.</li>`;
+      }
+
+      function speech() {
+        const tabs = document.getElementById("bTabs");
+        tabs.innerHTML = data.speeches.map(([y], i) => `<button type="button" data-i="${i}" class="${i === speechIndex ? "on" : ""}">${y}</button>`).join("");
+        const sp = data.speeches[speechIndex];
+        const q = bSearch.value.trim().length >= 3 ? bSearch.value.trim() : bTopic.value;
+        document.getElementById("bSpeech").innerHTML = sp ? sp[1].map(p => `<p>${highlight(p, q)}</p>`).join("") : "";
+        document.getElementById("bSpeech").scrollTop = 0;
+      }
+
+      function load() {
+        const code = bCountry.value;
+        side();
+        const ready = d => { data = d; speechIndex = 0; quotes(); speech(); };
+        if (cache[code]) return ready(cache[code]);
+        document.getElementById("bQuotes").innerHTML = `<li class="empty">Loading speeches…</li>`;
+        fetch(`countries/${code[0]}.json`).then(r => r.json()).then(group => { Object.assign(cache, group); if (bCountry.value === code && cache[code]) ready(cache[code]); })
+          .catch(() => { document.getElementById("bQuotes").innerHTML = `<li class="empty">This country's speech file could not be loaded.</li>`; });
+      }
+
+      bCountry.addEventListener("change", load);
+      bTopic.addEventListener("change", () => { bSearch.value = ""; side(); if (data) { quotes(); speech(); } });
+      let timer;
+      bSearch.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { if (data) { quotes(); speech(); } }, 250); });
+      document.getElementById("bTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { speechIndex = +b.dataset.i; speech(); } });
+      document.getElementById("bQuotes").addEventListener("click", e => {
+        const b = e.target.closest("button[data-copy]"); if (!b) return;
+        const done = () => { b.textContent = "Copied ✓"; setTimeout(() => b.textContent = "Copy quote", 1500); };
+        try { navigator.clipboard.writeText(b.dataset.copy).then(done, () => { b.textContent = "Select and copy"; }); } catch (err) { b.textContent = "Select and copy"; }
+      });
+      window.openBriefing = code => { if (C.countries[code]) { bCountry.value = code; load(); document.getElementById("briefing").scrollIntoView({ behavior: "smooth" }); } };
+      load();
     }
 
     // ---------- World map ----------
@@ -697,7 +920,7 @@
       }).catch(() => { box.insertAdjacentHTML("beforeend", "<p class='hint'>The world map could not load.</p>"); });
     }
 
-    fetch("un_countries.json").then(r => r.json()).then(C => { drawFlags(C); startMap(C); startGlobe(C); })
+    fetch("un_countries.json").then(r => r.json()).then(C => { drawFlags(C); startMap(C); startGlobe(C); startBriefing(C); })
       .catch(() => { document.getElementById("mapBox").insertAdjacentHTML("beforeend", "<p class='hint'>Add un_countries.json to the repo to see the map.</p>"); });
 
     // ---------- Chart look ----------
