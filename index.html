@@ -36,6 +36,28 @@
     .highlight {
       color: #ff3b3b;
     }
+    h2 {
+      font-size: 34px;
+      font-weight: 300;
+      margin: 10px 0 20px;
+    }
+    select {
+      font-size: 16px;
+      padding: 10px 14px;
+      background: #2f2f2f;
+      color: #f2f2f0;
+      border: 1px solid #444;
+      border-radius: 8px;
+      min-height: 44px;
+    }
+    .chart-box {
+      height: 380px;
+      margin-top: 24px;
+    }
+    .note {
+      color: #9a9a96;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
@@ -50,6 +72,67 @@
       can make almost every country speak about the same topic.
     </p>
   </header>
+
+  <section class="section">
+    <div class="label">Explore</div>
+    <h2>How often did countries mention…</h2>
+    <select id="word"></select>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+    <p class="note">Share of all speeches each year that mention the word.</p>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    fetch("un_words.json")
+      .then(response => response.json())
+      .then(data => {
+        const select = document.getElementById("word");
+
+        // Fill the dropdown with your 40 words
+        Object.keys(data.words).forEach(word => {
+          const option = document.createElement("option");
+          option.value = word;
+          option.textContent = word;
+          select.appendChild(option);
+        });
+
+        // Create the chart
+        const chart = new Chart(document.getElementById("chart"), {
+          type: "line",
+          data: {
+            labels: data.years,
+            datasets: [{
+              data: [],
+              borderColor: "#ff3b3b",
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.2
+            }]
+          },
+          options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: "#9a9a96", maxTicksLimit: 10 }, grid: { color: "#333" } },
+              y: { min: 0, max: 100,
+                   ticks: { color: "#9a9a96", callback: v => v + "%" },
+                   grid: { color: "#333" } }
+            }
+          }
+        });
+
+        // Show the chosen word
+        function show(word) {
+          chart.data.datasets[0].data = data.words[word].share;
+          chart.data.datasets[0].label = word;
+          chart.update();
+        }
+
+        select.addEventListener("change", () => show(select.value));
+        select.value = "climate change";
+        show("climate change");
+      });
+  </script>
 
 </body>
 </html>
