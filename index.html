@@ -18,8 +18,9 @@
       --line: #1f1f1f;
       --gold: #ffffff;
       --blue: #5b9ee8;
-      --green: #2fa36b;
+      --green: #7fae8c;
       --red: #e4483e;
+      --cream: #e9e2d0;
     }
     * { box-sizing: border-box; min-width: 0; }
     html { scroll-behavior: smooth; }
@@ -36,7 +37,7 @@
     .section { max-width: 1120px; margin: 0 auto; padding: clamp(48px, 7vw, 96px) 20px; }
     .label { color: var(--mute); font-size: 14px; }
     .intro { color: var(--soft); max-width: 640px; margin: 0 0 28px; }
-    .red { color: var(--red); }
+    .red { color: var(--cream); font-style: italic; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
@@ -51,7 +52,7 @@
     nav a:hover, nav a:focus-visible { color: var(--ink); }
     nav .links { display: flex; gap: 22px; }
     @media (max-width: 640px) { nav .links { display: none; } }
-    .stripe { height: 3px; background: linear-gradient(90deg, #e4483e 0 18%, #f5f5f3 18% 100%); opacity: .9; }
+    .stripe { height: 3px; background: linear-gradient(90deg, #e9e2d0 0 18%, #3a3a38 18% 100%); opacity: .9; }
   </style>
   <div class="stripe" aria-hidden="true"></div>
   <nav><div class="inner">
@@ -77,7 +78,7 @@
     .chips button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
     .hud { position: absolute; z-index: 3; font-size: 12px; letter-spacing: .04em; color: #9aa6b8; pointer-events: none; }
     .hud.tl { top: 18px; left: max(20px, calc((100vw - 1120px) / 2 + 20px)); }
-    .hud.tl::first-letter { color: var(--red); }
+    .hud.tl::first-letter { color: var(--cream); }
     .hud.br { bottom: 18px; right: max(20px, calc((100vw - 1120px) / 2 + 20px)); }
     .globe-key { align-self: flex-end; font-size: 13px; color: #9aa6b8; max-width: 260px; text-align: right; }
     .pin { pointer-events: none; position: relative; width: 26px; transform: translateY(-50%); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); animation: pop .25s ease-out; }
@@ -170,7 +171,7 @@
     .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .card { background: var(--card); border-radius: 8px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; border: 1px solid transparent; transition: border-color .15s; text-align: left; color: inherit; font: inherit; }
     .card:hover, .card:focus-visible { border-color: #fff; outline: none; }
-    .card .word { font-size: 14px; color: var(--red); }
+    .card .word { font-size: 14px; color: #b9b2a2; }
     .card .num { font-size: 44px; font-weight: 300; line-height: 1; }
     .card .num small { font-size: 15px; color: var(--mute); margin-left: 6px; }
     .card h3 { font-size: 20px; font-weight: 500; }
@@ -215,7 +216,7 @@
     .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
     .events { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
     .events li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; color: var(--soft); font-size: 15px; border-top: 1px solid var(--line); padding-top: 8px; }
-    .events b { color: var(--red); font-weight: 500; }
+    .events b { color: var(--cream); font-weight: 500; }
     .hint { color: var(--mute); font-size: 14px; margin-top: 14px; }
     @media (max-width: 600px) { .big-chart { height: 320px; } select { min-width: 0; width: 100%; } .controls label { flex: 1 1 100%; } }
   </style>
@@ -254,9 +255,9 @@
     .brief-stat strong { display: block; font-size: 30px; font-weight: 300; }
     .brief-stat span { font-size: 14px; color: var(--soft); }
     .quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    .quote { background: var(--card); border-radius: 8px; padding: 16px 18px; border-left: 3px solid var(--red); }
+    .quote { background: var(--card); border-radius: 8px; padding: 16px 18px; border-left: 3px solid #6f6a5e; }
     .quote p { margin: 0 0 10px; font-size: 16.5px; line-height: 1.6; }
-    .quote mark { background: rgba(228,72,62,.28); color: #fff; padding: 0 2px; border-radius: 2px; }
+    .quote mark { background: rgba(233,226,208,.16); color: #fff; text-decoration: underline; text-decoration-color: rgba(233,226,208,.6); text-underline-offset: 3px; padding: 0 2px; border-radius: 2px; }
     .quote footer { background: none; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--mute); }
     .quote button, .speech-tabs button { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid #2e2e2e; border-radius: 6px; padding: 0 12px; min-height: 34px; cursor: pointer; }
     .quote button:hover, .speech-tabs button:hover, .speech-tabs button.on { border-color: #fff; }
@@ -301,7 +302,7 @@
     .tip { position: absolute; pointer-events: none; background: #f2f2f0; color: #111; padding: 8px 10px; border-radius: 6px; font-size: 14px; line-height: 1.3; display: none; max-width: 220px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
     .tip img, .top img { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
     .scale { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mute); margin-top: 10px; flex-wrap: wrap; }
-    .scale .grad { flex: 1; max-width: 240px; min-width: 80px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #262626, #e4483e); }
+    .scale .grad { flex: 1; max-width: 240px; min-width: 80px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #262626, #e9e2d0); }
     .top { list-style: none; margin: 0; padding: 0; counter-reset: n; }
     .top li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
     .top li::before { counter-increment: n; content: counter(n); color: var(--mute); font-size: 13px; }
@@ -473,7 +474,7 @@
     .sec-nav button.arrow:disabled { opacity: .25; cursor: default; transform: none; }
     .dots { display: flex; flex-direction: column; gap: 8px; padding: 6px 0; }
     .dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid #555; background: transparent; cursor: pointer; position: relative; transition: background .25s, border-color .25s, transform .25s; }
-    .dots button.on { background: var(--red); border-color: var(--red); transform: scale(1.3); }
+    .dots button.on { background: var(--cream); border-color: var(--cream); transform: scale(1.3); }
     .dots button span { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 12px; color: #f5f5f3; background: rgba(0,0,0,.85); padding: 3px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .15s; }
     .dots button:hover span, .dots button:focus-visible span { opacity: 1; }
     @media (max-width: 640px) { .dots { display: none; } .sec-nav { right: 12px; bottom: 14px; } }
@@ -808,7 +809,7 @@
       let data = null, speechIndex = 0;
 
       const highlight = (text, word) => {
-        const safe = esc(text);
+        const safe = esc(String(text).replace(/\*\*/g, ""));   // some newer speeches contain ** marks
         if (!word) return safe;
         const re = new RegExp("\\b(" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\w*)", "gi");
         return safe.replace(re, "<mark>$1</mark>");
@@ -846,7 +847,7 @@
         const word = q.length >= 3 ? q : bTopic.value;
         list.innerHTML = items.length ? items.map(([year, s]) => `
           <li class="quote"><p>“${highlight(s, word)}”</p>
-            <footer><span>${esc(name)}, UN General Debate, ${year}</span><button type="button" data-copy="${esc(`“${s}” (${name}, UN General Debate, ${year})`)}">Copy quote</button></footer></li>`).join("")
+            <footer><span>${esc(name)}, UN General Debate, ${year}</span><button type="button" data-copy="${esc(`“${s.replace(/\*\*/g, "")}” (${name}, UN General Debate, ${year})`)}">Copy quote</button></footer></li>`).join("")
           : `<li class="empty">No mention found. Try another topic, or search a word in the box above.</li>`;
       }
 
@@ -910,7 +911,7 @@
         function draw() {
           const vals = Object.keys(C.countries).map(value).filter(v => v != null).sort(d3.ascending);
           const max = d3.quantile(vals, 0.95) || 1;
-          const color = d3.scaleSequential(d3.interpolateRgb("#262626", "#e4483e")).domain([0, max]).clamp(true);
+          const color = d3.scaleSequential(d3.interpolateRgb("#262626", "#e9e2d0")).domain([0, max]).clamp(true);
           shapes.attr("fill", f => { const v = value(byId[f.id]); return v == null ? "#121212" : color(v); });
           document.getElementById("scaleMax").textContent = `(${max.toFixed(1)}+ per 10k words)`;
           const top = Object.keys(C.countries).map(code => ({ code, v: value(code) }))
@@ -960,8 +961,8 @@
 
       // ----- Hero chart: the five stories on one chart -----
       const heroWords = [
-        ["terrorism", "#e4483e"], ["nuclear", "#f2c14e"], ["climate change", "#2fa36b"],
-        ["refugee", "#5b9ee8"], ["pandemic", "#f4efe2"]
+        ["terrorism", "#c9806f"], ["nuclear", "#d9c38a"], ["climate change", "#8fb59a"],
+        ["refugee", "#8aa6c9"], ["pandemic", "#e9e2d0"]
       ];
       new Chart(document.getElementById("heroChart"), {
         type: "line",
@@ -1003,7 +1004,7 @@
           type: "line",
           data: { labels: years, datasets: [{
             data: W[s.word].share, borderColor: "#6d6d69", borderWidth: 1.4, tension: 0.25,
-            pointRadius: ctx => years[ctx.dataIndex] === s.year ? 4 : 0, pointBackgroundColor: "#e4483e", pointBorderColor: "#e4483e"
+            pointRadius: ctx => years[ctx.dataIndex] === s.year ? 4 : 0, pointBackgroundColor: "#e9e2d0", pointBorderColor: "#e9e2d0"
           }] },
           options: {
             maintainAspectRatio: false, events: [],
@@ -1069,13 +1070,13 @@
         if (mode === "world") {
           sets = [line(a, W[a].share, "#f5f5f3", marks)];
           keys = [[a, "#f5f5f3"]];
-          if (b && b !== a) { sets.push(line(b, W[b].share, "#e4483e")); keys.push([b, "#e4483e"]); }
+          if (b && b !== a) { sets.push(line(b, W[b].share, "#b9a27a")); keys.push([b, "#b9a27a"]); }
           mainChart.options.scales.y.max = 100;
           mainChart.options.scales.y.ticks = { callback: v => v + "%" };
           document.getElementById("hint").textContent = "Share of all speeches each year that mention the topic at least once.";
         } else {
-          sets = [line("Pakistan", W[a].pak_per10k, "#2fa36b", marks), line("All countries", W[a].world_per10k, "#8c8c88")];
-          keys = [["Pakistan", "#2fa36b"], ["All countries", "#8c8c88"]];
+          sets = [line("Pakistan", W[a].pak_per10k, "#7fae8c", marks), line("All countries", W[a].world_per10k, "#8c8c88")];
+          keys = [["Pakistan", "#7fae8c"], ["All countries", "#8c8c88"]];
           mainChart.options.scales.y.max = undefined;
           mainChart.options.scales.y.ticks = { callback: v => v };
           document.getElementById("hint").textContent = `Mentions of "${a}" per 10,000 words. Pakistan gives one speech a year, so its line jumps around more.`;
