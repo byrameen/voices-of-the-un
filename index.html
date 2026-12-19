@@ -4,135 +4,880 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Voices of the UN</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600&display=swap" rel="stylesheet">
+  <meta name="description" content="An interactive look at 10,568 UN General Debate speeches from 1946 to 2022: what countries talk about, and why topics suddenly spike.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #0f1a2c;
+      --panel: #0a1322;
+      --card: #16243a;
+      --ink: #f4efe2;
+      --soft: #d3cdbd;
+      --mute: #9aa6b8;
+      --line: #24344f;
+      --gold: #e2b350;
+      --blue: #5b9ee8;
+      --green: #2fa36b;
+      --red: #e4483e;
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: #1e1e1e;
-      color: #f2f2f0;
-      font-family: "Inter Tight", sans-serif;
-      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16.5px/1.6 "Inter Tight", system-ui, sans-serif;
+      overflow-x: clip;
     }
-    .section {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 60px 20px;
-    }
-    .label {
-      color: #9a9a96;
-      font-size: 14px;
-    }
-    h1 {
-      font-size: 52px;
-      font-weight: 300;
-      line-height: 1.1;
-      margin: 10px 0 20px;
-    }
-    .lead {
-      font-size: 19px;
-      color: #cfcfcb;
-      max-width: 650px;
-    }
-    .highlight {
-      color: #ff3b3b;
-    }
-    h2 {
-      font-size: 34px;
-      font-weight: 300;
-      margin: 10px 0 20px;
-    }
-    select {
-      font-size: 16px;
-      padding: 10px 14px;
-      background: #2f2f2f;
-      color: #f2f2f0;
-      border: 1px solid #444;
-      border-radius: 8px;
-      min-height: 44px;
-    }
-    .chart-box {
-      height: 380px;
-      margin-top: 24px;
-    }
-    .note {
-      color: #9a9a96;
-      font-size: 14px;
-    }
+    a { color: inherit; }
+    h1, h2, h3 { font-weight: 300; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+    h2 { font-size: clamp(30px, 4vw, 44px); margin: 8px 0 14px; }
+    .section { max-width: 1120px; margin: 0 auto; padding: clamp(48px, 7vw, 96px) 20px; }
+    .label { color: var(--mute); font-size: 14px; }
+    .intro { color: var(--soft); max-width: 640px; margin: 0 0 28px; }
+    .red { color: var(--gold); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
 
-  <header class="section">
-    <div class="label">A data project on 10,568 UN General Debate speeches, 1946–2022</div>
-    <h1>Voices of the UN</h1>
-    <p class="lead">
-      What the world talks about at the UN is shaped by what happens
-      <span class="highlight">just before</span> the General Debate.
-      Shocks like 9/11 and COVID-19, and summits planned by the UN itself,
-      can make almost every country speak about the same topic.
-    </p>
+  <!-- NAVIGATION -->
+  <style>
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(15,26,44,0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    nav .inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    nav b { font-weight: 600; margin-right: auto; padding: 14px 0; }
+    nav a { text-decoration: none; color: var(--mute); font-size: 15px; padding: 12px 0; }
+    nav a:hover, nav a:focus-visible { color: var(--ink); }
+    nav .links { display: flex; gap: 22px; }
+    @media (max-width: 640px) { nav .links { display: none; } }
+    .stripe { height: 5px; background: linear-gradient(90deg, #e4483e 0 20%, #f2c14e 20% 40%, #2fa36b 40% 60%, #5b9ee8 60% 80%, #f4efe2 80% 100%); }
+  </style>
+  <div class="stripe" aria-hidden="true"></div>
+  <nav><div class="inner">
+    <b>Voices of the UN</b>
+    <span class="links">
+      <a href="#stories">Stories</a><a href="#explore">Explore</a><a href="#map">Map</a><a href="#pakistan">Pakistan</a><a href="#method">Method</a>
+    </span>
+  </div></nav>
+
+  <!-- HERO -->
+  <style>
+    .hero { position: relative; min-height: min(92vh, 860px); overflow: hidden; background: #02040a; }
+    .globe { position: absolute; inset: 0; }
+    @media (min-width: 861px) { .globe { left: 30%; right: -14%; } }
+    .globe canvas { display: block; }
+    .hero-inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: clamp(56px, 9vh, 110px) 20px 40px; pointer-events: none; min-height: min(92vh, 860px); display: flex; flex-direction: column; justify-content: space-between; }
+    .hero-text { max-width: 520px; pointer-events: auto; text-shadow: 0 2px 18px rgba(2,4,10,.9); }
+    .hero h1 { font-size: clamp(34px, 4.6vw, 56px); margin: 12px 0 18px; }
+    .hero p { color: var(--soft); font-size: 18px; margin: 0 0 22px; max-width: 500px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+    .chips button { font: inherit; font-size: 14px; color: var(--ink); background: rgba(22,36,58,.7); border: 1px solid #33496b; border-radius: 999px; padding: 0 14px; min-height: 38px; cursor: pointer; }
+    .chips button.on { background: var(--gold); color: #1a1405; border-color: var(--gold); }
+    .chips button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .hud { position: absolute; z-index: 3; font-size: 12px; letter-spacing: .04em; color: #9aa6b8; pointer-events: none; }
+    .hud.tl { top: 18px; left: max(20px, calc((100vw - 1120px) / 2 + 20px)); }
+    .hud.tl::first-letter { color: var(--gold); }
+    .hud.br { bottom: 18px; right: max(20px, calc((100vw - 1120px) / 2 + 20px)); }
+    .globe-key { align-self: flex-end; font-size: 13px; color: #9aa6b8; max-width: 260px; text-align: right; }
+    .pin { pointer-events: auto; cursor: pointer; position: relative; width: 22px; transform: translateY(-50%); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+    .pin svg { width: 100%; height: auto; display: block; }
+    .pin span { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); white-space: nowrap; font: 12px/1 "Inter Tight", sans-serif; color: #f4efe2; background: rgba(10,19,34,.85); padding: 4px 6px; border-radius: 4px; opacity: 0; transition: opacity .15s; }
+    .pin:hover span { opacity: 1; }
+    .pin.big { width: 36px; animation: drop .6s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes drop { from { transform: translateY(-160%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .pin.big { animation: none; } }
+    .zoom { position: absolute; z-index: 3; right: max(20px, calc((100vw - 1120px) / 2 + 20px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
+    .zoom button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #33496b; background: rgba(10,19,34,.75); color: var(--ink); font-size: 22px; cursor: pointer; }
+    .zoom button:hover, .zoom button:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+    .country-card { position: absolute; z-index: 3; right: max(84px, calc((100vw - 1120px) / 2 + 84px)); top: 64px; width: 280px; background: rgba(10,19,34,.9); border: 1px solid #33496b; border-radius: 10px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+    .country-card[hidden] { display: none; }
+    .country-card .x { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: 0; background: none; color: var(--mute); font-size: 22px; cursor: pointer; }
+    .cc-name { font-size: 19px; font-weight: 500; margin-bottom: 8px; padding-right: 26px; }
+    .cc-name img { width: 26px; height: 18px; object-fit: cover; border-radius: 2px; vertical-align: -3px; margin-right: 8px; }
+    .cc-num { font-size: 36px; font-weight: 300; line-height: 1.1; color: var(--gold); margin-bottom: 10px; }
+    .cc-num small { display: block; font-size: 13px; color: var(--mute); }
+    .cc-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); padding-top: 7px; margin-top: 7px; }
+    .cc-row b { font-weight: 500; color: var(--ink); }
+    .globe-tip { background: #f4efe2; color: #111; padding: 8px 10px; border-radius: 6px; font: 14px/1.3 "Inter Tight", sans-serif; }
+    .globe-tip img { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
+    @media (max-width: 860px) {
+      .hero { min-height: 0; }
+      .globe { position: relative; height: 380px; }
+      .hero-inner { min-height: 0; padding-top: 24px; }
+      .hero-text { background: none; padding: 0; }
+      .globe-key { align-self: flex-start; text-align: left; margin-top: 14px; }
+      .hud.br { display: none; }
+      .zoom { top: 300px; transform: none; }
+      .country-card { position: relative; right: auto; bottom: auto; width: auto; margin: 12px 20px 0; }
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 28px; }
+    .stats div { font-size: 14px; color: var(--mute); }
+    .stats strong { display: block; font-size: 30px; font-weight: 300; color: var(--ink); }
+    .hall svg { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 0 0 1px #3a4f72, 0 20px 50px rgba(0,0,0,.45); }
+    .rise { animation: rise 9s linear infinite; opacity: 0; }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 75% { opacity: .9; } 100% { transform: translateY(-190px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: .85; } }
+    .spikes-chart { background: var(--panel); border-radius: 8px; padding: 18px 16px 10px; margin-bottom: 24px; }
+    .spikes-chart .box { height: 320px; }
+    .spikes-chart .cap { font-size: 13px; color: var(--mute); margin-top: 6px; }
+    @media (max-width: 860px) { .spikes-chart .box { height: 260px; } }
+  </style>
+  <header class="hero">
+    <div id="globe" class="globe" aria-label="3D globe of Earth with a point on every UN member state, sized by how often its speeches mention the chosen topic"></div>
+    <div class="hud tl">● LIVE&nbsp;&nbsp;UN GENERAL DEBATE · 1946–2022</div>
+    <div class="zoom" role="group" aria-label="Zoom the globe"><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="zoomOut" type="button" aria-label="Zoom out">−</button></div>
+    <div class="country-card" id="countryCard" hidden></div>
+    <div class="hud br" id="hudCoords">LAT 30.375°N&nbsp;&nbsp;LNG 69.345°E</div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="label">A data project on UN General Debate speeches</div>
+        <h1>What happens <span class="red">just before</span> the UN General Debate shapes what the whole world talks about.</h1>
+        <p>Every September, every UN member state gives a speech. I counted the words in 75 years of them. Topics don't rise slowly: they spike when a shock hits, or when the UN holds a summit the day before.</p>
+        <div class="chips" id="chips" role="group" aria-label="Topic shown on the globe"></div>
+        <div class="stats">
+          <div><strong>10,568</strong>speeches</div>
+          <div><strong>193</strong>member states today</div>
+          <div><strong>40</strong>topics tracked</div>
+        </div>
+      </div>
+      <div class="globe-key" id="globeKey">Each point is a country. Taller and brighter = mentions the topic more.</div>
+    </div>
   </header>
 
-  <section class="section">
-    <div class="label">Explore</div>
-    <h2>How often did countries mention…</h2>
-    <select id="word"></select>
-    <div class="chart-box"><canvas id="chart"></canvas></div>
-    <p class="note">Share of all speeches each year that mention the word.</p>
+  <!-- FLAG ROW -->
+  <style>
+    .flags-band { position: relative; height: 210px; overflow: hidden; background: linear-gradient(180deg, #3d6fb0 0%, #8fb8e6 70%, #c9dcf0 100%); }
+    .flags-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: linear-gradient(180deg, #4f6b3a, #2f4223); }
+    .flags-row { position: absolute; inset: 0 0 24px 0; display: flex; align-items: flex-end; gap: 0; padding-left: 10px; }
+    .pole { position: relative; flex: 0 0 auto; width: 4px; margin-right: 46px; background: linear-gradient(90deg, #e9e9e6, #8d8d88); border-radius: 2px; }
+    .pole::before { content: ""; position: absolute; top: -7px; left: -3px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe08a, #b88a1e); }
+    .pole .flag { position: absolute; top: 6px; left: 4px; width: 40px; height: 27px; transform-origin: left center; animation: wave 3.2s ease-in-out infinite; background: #c33; box-shadow: 2px 3px 6px rgba(0,0,0,.25); overflow: hidden; }
+    .pole .flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes wave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(4deg) scaleX(.92); } }
+    @media (prefers-reduced-motion: reduce) { .pole .flag { animation: none; } }
+    .flags-caption { position: absolute; right: 16px; bottom: 6px; z-index: 2; font-size: 12px; color: #dfe8d6; }
+  </style>
+  <div class="flags-band" aria-hidden="true">
+    <div class="flags-row" id="flagsRow"></div>
+  </div>
+
+  <!-- STORY CARDS -->
+  <style>
+    #stories { border-top: 1px solid var(--line); }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card { background: var(--card); border-radius: 8px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; border: 1px solid transparent; transition: border-color .15s; text-align: left; color: inherit; font: inherit; }
+    .card:hover, .card:focus-visible { border-color: var(--gold); outline: none; }
+    .card .word { font-size: 14px; color: var(--gold); }
+    .card .num { font-size: 44px; font-weight: 300; line-height: 1; }
+    .card .num small { font-size: 15px; color: var(--mute); margin-left: 6px; }
+    .card h3 { font-size: 20px; font-weight: 500; }
+    .card p { margin: 0; color: var(--soft); font-size: 15px; }
+    .card .spark { height: 60px; margin-top: auto; padding-top: 6px; }
+    .card .go { font-size: 13px; color: var(--mute); }
+    @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+  </style>
+  <section id="stories" class="section">
+    <div class="label">Six spikes</div>
+    <h2>Two kinds of spike: shocks, and summits</h2>
+    <p class="intro">Some spikes came from events nobody planned. Others came from summits the UN itself scheduled right before the debate. Click a card to explore it.</p>
+    <figure class="spikes-chart" style="margin:0 0 24px">
+      <div class="box"><canvas id="heroChart"></canvas></div>
+      <figcaption class="cap">Share of speeches mentioning each topic, 1946–2022. Dots mark the biggest spikes.</figcaption>
+    </figure>
+    <div class="cards" id="cards"></div>
   </section>
 
+  <!-- EXPLORER -->
+  <style>
+    #explore { background: var(--panel); max-width: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    #explore .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    #explore.section { padding-left: 0; padding-right: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 18px; }
+    .controls label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--mute); }
+    select { font: inherit; font-size: 16px; padding: 10px 14px; background: #16243a; color: var(--ink); border: 1px solid #33496b; border-radius: 8px; min-height: 44px; min-width: 200px; }
+    .toggle { display: inline-flex; border: 1px solid #33496b; border-radius: 8px; overflow: hidden; }
+    .toggle button { font: inherit; font-size: 15px; background: transparent; color: var(--mute); border: 0; padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .toggle button.on { background: var(--gold); color: #1a1405; }
+    .toggle button:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .big-chart { height: 420px; }
+    .readout { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 6px 0 16px; }
+    .readout div { font-size: 13px; color: var(--mute); }
+    .readout strong { display: block; font-size: 30px; font-weight: 300; color: var(--ink); line-height: 1.15; }
+    .readout .now strong { color: var(--gold); }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--soft); margin: 10px 0 0; }
+    .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+    .events { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .events li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; color: var(--soft); font-size: 15px; border-top: 1px solid var(--line); padding-top: 8px; }
+    .events b { color: var(--gold); font-weight: 500; }
+    .hint { color: var(--mute); font-size: 14px; margin-top: 14px; }
+    @media (max-width: 600px) { .big-chart { height: 320px; } select { min-width: 0; width: 100%; } .controls label { flex: 1 1 100%; } }
+  </style>
+  <section id="explore" class="section">
+    <div class="wrap">
+      <div class="label">Explore</div>
+      <h2>How often did countries mention…</h2>
+      <div class="controls">
+        <label>Topic <select id="wordA"></select></label>
+        <label>Compare with <select id="wordB"><option value="">Nothing</option></select></label>
+        <div class="toggle" role="group" aria-label="Chart mode">
+          <button id="modeWorld" class="on" type="button">All countries</button>
+          <button id="modePak" type="button">Pakistan vs world</button>
+        </div>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="big-chart"><canvas id="mainChart"></canvas></div>
+      <div class="legend" id="legend"></div>
+      <ul class="events" id="events"></ul>
+      <p class="hint" id="hint"></p>
+    </div>
+  </section>
+
+  <!-- WORLD MAP -->
+  <style>
+    .map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+    .map-box { position: relative; background: var(--panel); border-radius: 8px; padding: 10px; }
+    .map-box svg { width: 100%; height: auto; display: block; }
+    .map-box path.land { stroke: #0a1322; stroke-width: .4; cursor: pointer; }
+    .map-box path.land:hover { stroke: #fff; stroke-width: 1; }
+    .tip { position: absolute; pointer-events: none; background: #f2f2f0; color: #111; padding: 8px 10px; border-radius: 6px; font-size: 14px; line-height: 1.3; display: none; max-width: 220px; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+    .tip img, .top img { width: 22px; height: 15px; object-fit: cover; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
+    .scale { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mute); margin-top: 10px; flex-wrap: wrap; }
+    .scale .grad { flex: 1; max-width: 240px; min-width: 80px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #22344f, #f2c14e); }
+    .top { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+    .top li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+    .top li::before { counter-increment: n; content: counter(n); color: var(--mute); font-size: 13px; }
+    .top li em { font-style: normal; color: var(--mute); font-size: 14px; }
+    .top-title { font-size: 17px; font-weight: 500; margin: 0 0 8px; }
+    @media (max-width: 860px) { .map-wrap { grid-template-columns: 1fr; } }
+  </style>
+  <section id="map" class="section">
+    <div class="label">World map</div>
+    <h2>Who talks about it most?</h2>
+    <p class="intro">Each country is coloured by how often its speeches mention the topic, per 10,000 words. Hover or tap a country.</p>
+    <div class="controls">
+      <label>Topic <select id="mapWord"></select></label>
+      <label>Period <select id="mapPeriod"></select></label>
+    </div>
+    <div class="map-wrap">
+      <div>
+        <div class="map-box" id="mapBox">
+          <svg id="mapSvg" viewBox="0 0 960 470" role="img" aria-label="World map coloured by mentions of the chosen topic"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+        <div class="scale"><span>Less</span><span class="grad"></span><span>More</span><span id="scaleMax"></span></div>
+      </div>
+      <div>
+        <h3 class="top-title">Top 10 countries</h3>
+        <ol class="top" id="topList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAKISTAN -->
+  <style>
+    .pak { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 56px); align-items: start; }
+    .facts { display: grid; gap: 18px; }
+    .facts div { border-top: 1px solid var(--line); padding-top: 12px; }
+    .facts strong { display: block; font-size: 34px; font-weight: 300; }
+    .facts span { color: var(--soft); font-size: 15px; }
+    .bars { display: grid; gap: 16px; }
+    .bar-row .name { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 6px; }
+    .bar-row .name em { font-style: normal; color: var(--mute); font-size: 14px; }
+    .track { height: 10px; background: #1d2d48; border-radius: 5px; margin-bottom: 4px; position: relative; }
+    .track i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+    .key { display: flex; gap: 18px; font-size: 13px; color: var(--mute); margin-bottom: 14px; }
+    .key i { display: inline-block; width: 12px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    .pak-note { color: var(--soft); font-size: 15px; margin-top: 22px; }
+    @media (max-width: 860px) { .pak { grid-template-columns: 1fr; } }
+  </style>
+  <section id="pakistan" class="section">
+    <div class="label"><img src="https://flagcdn.com/w40/pk.png" alt="" width="22" height="15" style="vertical-align:-2px;margin-right:8px;border-radius:2px">Pakistan at the UN</div>
+    <h2>Pakistan talks about nuclear weapons three times as often as other countries</h2>
+    <p class="intro">Pakistan has spoken at every General Debate since joining the UN in 1947. Here is how its speeches compare with everyone else's.</p>
+    <div class="pak">
+      <div class="facts">
+        <div><strong>75</strong><span>speeches, one every year from 1948 to 2022, never missing a debate</span></div>
+        <div><strong>1948</strong><span>first speech, by Sir Muhammad Zafrullah Khan, Pakistan's first foreign minister. That year the session met in Paris.</span></div>
+        <div><strong>1998</strong><span>India and Pakistan both test nuclear weapons in May. Mentions of "nuclear" rise across the UN that September.</span></div>
+      </div>
+      <div>
+        <div class="key"><span><i style="background:var(--green)"></i>Pakistan</span><span><i style="background:#7f93b3"></i>Other countries</span></div>
+        <div class="bars" id="bars"></div>
+        <p class="pak-note">Mentions per 10,000 words, all years combined. Pakistan mentions climate change and pandemics less overall, partly because its speeches give a lot of time to regional security, such as Kashmir, India and Afghanistan. Since 2020 its climate mentions are close to the world's.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <style>
+    #method { border-top: 1px solid var(--line); }
+    .method-hall { max-width: 620px; margin-bottom: 34px; }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    .cols h3 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+    .cols p, .cols li { color: var(--soft); font-size: 15px; margin: 0 0 8px; }
+    .cols ul { margin: 0; padding-left: 18px; }
+    @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+  </style>
+  <section id="method" class="section">
+    <div class="label">Method</div>
+    <h2>How this was made</h2>
+    <div class="method-hall">
+    <figure class="hall" style="margin:0 0 30px" aria-label="Illustration of the UN General Assembly hall, with words from the speeches rising from the podium">
+      <svg viewBox="0 0 600 440" role="img">
+        <title>Drawing of the General Assembly hall: curved gold walls, a dome of lights, rows of seats and words rising from the speaker's podium</title>
+        <defs>
+          <linearGradient id="gWallL" x1="0" x2="1"><stop offset="0" stop-color="#7a5a2c"/><stop offset="1" stop-color="#c79a4d"/></linearGradient>
+          <linearGradient id="gWallR" x1="1" x2="0"><stop offset="0" stop-color="#7a5a2c"/><stop offset="1" stop-color="#c79a4d"/></linearGradient>
+          <linearGradient id="gGold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e2bc63"/><stop offset="1" stop-color="#a87b33"/></linearGradient>
+          <linearGradient id="gCeil" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8f7b57"/><stop offset="1" stop-color="#cdb88e"/></linearGradient>
+          <radialGradient id="gDome"><stop offset="0" stop-color="#3d5a8a"/><stop offset=".7" stop-color="#18233a"/><stop offset="1" stop-color="#0c1220"/></radialGradient>
+          <linearGradient id="gFloor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f5f58"/><stop offset="1" stop-color="#22342f"/></linearGradient>
+          <pattern id="slats" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="none"/><line x1="0.5" y1="0" x2="0.5" y2="10" stroke="#000" stroke-opacity=".28" stroke-width="1.4"/></pattern>
+        </defs>
+        <rect width="600" height="440" fill="#141b29"/>
+        <!-- ceiling -->
+        <path d="M0 0 H600 V150 Q300 40 0 150 Z" fill="url(#gCeil)"/>
+        <!-- dome -->
+        <ellipse cx="300" cy="62" rx="118" ry="46" fill="url(#gDome)" stroke="#0b0f19" stroke-width="3"/>
+        <g id="domeLines" stroke="#5b79a8" stroke-opacity=".5" stroke-width="1"></g>
+        <ellipse cx="300" cy="62" rx="30" ry="12" fill="#c9b48a"/>
+        <g id="domeLights" fill="#fff6d8"></g>
+        <!-- side walls -->
+        <path d="M0 150 Q60 120 150 112 L238 112 L238 300 L0 330 Z" fill="#1d2738"/>
+        <path d="M600 150 Q540 120 450 112 L362 112 L362 300 L600 330 Z" fill="#1d2738"/>
+        <!-- curved gold walls -->
+        <path d="M40 300 L80 150 Q150 118 250 114 L252 262 Q140 268 40 300 Z" fill="url(#gWallL)"/>
+        <path d="M40 300 L80 150 Q150 118 250 114 L252 262 Q140 268 40 300 Z" fill="url(#slats)"/>
+        <path d="M560 300 L520 150 Q450 118 350 114 L348 262 Q460 268 560 300 Z" fill="url(#gWallR)"/>
+        <path d="M560 300 L520 150 Q450 118 350 114 L348 262 Q460 268 560 300 Z" fill="url(#slats)"/>
+        <!-- balcony windows -->
+        <path d="M60 282 Q150 255 250 250 L250 266 Q150 271 60 296 Z" fill="#0d1320" opacity=".85"/>
+        <path d="M540 282 Q450 255 350 250 L350 266 Q450 271 540 296 Z" fill="#0d1320" opacity=".85"/>
+        <!-- centre gold panel with a simple globe -->
+        <rect x="262" y="120" width="76" height="160" fill="url(#gGold)"/>
+        <rect x="262" y="120" width="10" height="160" fill="#fff" opacity=".12"/>
+        <g transform="translate(300 182)" fill="none" stroke="#7d5a22" stroke-width="1.6">
+          <circle r="20" fill="#cfa858"/>
+          <ellipse rx="9" ry="20"/><line x1="-20" y1="0" x2="20" y2="0"/><path d="M-17 -10 H17 M-17 10 H17"/>
+        </g>
+        <!-- screens -->
+        <rect x="214" y="214" width="40" height="52" fill="#0b0f19"/><rect x="346" y="214" width="40" height="52" fill="#0b0f19"/>
+        <!-- floor and podium -->
+        <path d="M0 330 L238 296 H362 L600 330 V440 H0 Z" fill="url(#gFloor)"/>
+        <path d="M270 300 H330 L338 318 H262 Z" fill="#6a7f78"/>
+        <rect x="284" y="282" width="32" height="20" rx="2" fill="#8a9e96"/>
+        <rect x="296" y="268" width="8" height="15" rx="4" fill="#0e1422"/>
+        <circle cx="300" cy="264" r="5" fill="#0e1422"/>
+        <!-- seats, drawn by script -->
+        <g id="seats"></g>
+        <!-- words rising from the podium, drawn by script -->
+        <g id="words" font-family="Inter Tight, sans-serif" text-anchor="middle"></g>
+      </svg>
+    </figure>
+      <p class="label">The General Assembly hall in New York, where every speech in this dataset was given (my own drawing). The words rising from the podium are sized by their highest peak.</p>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Data</h3>
+        <p>The UN General Debate Corpus: English transcripts of 10,568 speeches, 1946–2022, created by Alexander Baturo, Niheer Dasandi and Slava Jankin.</p>
+      </div>
+      <div>
+        <h3>Counting</h3>
+        <p>For each topic and year I measured the share of speeches that mention it at least once, matching whole words (so "war" doesn't count "towards"). The Pakistan comparison counts mentions per 10,000 words, so long and short speeches are treated fairly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <style>
+    footer { background: var(--panel); color: var(--mute); font-size: 14px; }
+    footer .inner { max-width: 1120px; margin: 0 auto; padding: 28px 20px; display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+  </style>
+  <footer><div class="inner">
+    <span>Made by Rameen. Analysis in Python (pandas), site in JavaScript (Chart.js). I used Claude (AI) as a tutor for coding guidance and editing.</span>
+    <a href="https://github.com/orientalist02-maker/voices-of-the-un">Code on GitHub</a>
+  </div></footer>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.33.1/dist/globe.gl.min.js"></script>
   <script>
-    fetch("un_words.json")
-      .then(response => response.json())
-      .then(data => {
-        const select = document.getElementById("word");
+  {
+    // ---------- Events: the stories behind the spikes ----------
+    const EVENTS = {
+      "climate change": { 2007: "UN climate summit on 24 September, the day before the debate" },
+      "terrorism": { 1972: "Munich Olympics attack, weeks before the debate", 2001: "9/11 attacks; the debate was postponed to November" },
+      "nuclear": { 1963: "After the Cuban Missile Crisis and the first treaty limiting nuclear tests", 1996: "Nuclear-Test-Ban Treaty signed during debate week", 1998: "India and Pakistan test nuclear weapons in May", 2017: "North Korea's biggest nuclear test; UN adopts a ban treaty", 2022: "Russia invades Ukraine and warns it could use nuclear weapons" },
+      "refugee": { 1967: "Six-Day War displaces hundreds of thousands of Palestinians", 2016: "UN refugee summit on 19 September, the day before the debate" },
+      "pandemic": { 2009: "Swine flu pandemic", 2020: "COVID-19 pandemic" }
+    };
 
-        // Fill the dropdown with your 40 words
-        Object.keys(data.words).forEach(word => {
-          const option = document.createElement("option");
-          option.value = word;
-          option.textContent = word;
-          select.appendChild(option);
+    // ---------- Story cards ----------
+    const STORIES = [
+      { word: "terrorism", year: 1972, type: "Shock", title: "Munich, 1972", text: "Weeks after the Olympics attack, mentions jumped from about 9% in 1970." },
+      { word: "terrorism", year: 2001, type: "Shock", title: "9/11, 2001", text: "Every single speech mentioned terrorism. By 2022 it had fallen to 36%." },
+      { word: "nuclear", year: 1996, type: "Treaty", title: "Test ban, 1996", text: "Countries signed the Nuclear-Test-Ban Treaty in the same week as the debate." },
+      { word: "climate change", year: 2007, type: "UN summit", title: "Climate, 2007", text: "Up from 14% in 2006. The UN held a climate summit the day before the debate." },
+      { word: "refugee", year: 2016, type: "UN summit", title: "Refugees, 2016", text: "The all-time high, after the Syrian crisis and a UN refugee summit the day before." },
+      { word: "pandemic", year: 2020, type: "Shock", title: "COVID-19, 2020", text: "From 4% in 2019. It peaked at 99% in 2021 and fell to 80% by 2022." }
+    ];
+
+    // ---------- Pakistan vs other countries (from my notebook) ----------
+    const PAK = [
+      { word: "nuclear", pak: 32.9, other: 10.5 },
+      { word: "terrorism", pak: 7.1, other: 4.6 },
+      { word: "refugee", pak: 4.2, other: 2.6 },
+      { word: "climate change", pak: 1.1, other: 2.8 },
+      { word: "pandemic", pak: 0.3, other: 1.2 }
+    ];
+    const maxBar = Math.max(...PAK.map(r => Math.max(r.pak, r.other)));
+    document.getElementById("bars").innerHTML = PAK.map(r => `
+      <div class="bar-row">
+        <div class="name"><span>${r.word}</span><em>${r.pak} vs ${r.other}</em></div>
+        <div class="track"><i style="width:${r.pak / maxBar * 100}%;background:var(--green)"></i></div>
+        <div class="track"><i style="width:${r.other / maxBar * 100}%;background:#7f93b3"></i></div>
+      </div>`).join("");
+
+
+    // ---------- The hall illustration ----------
+    (function drawHall() {
+      const NS = "http://www.w3.org/2000/svg";
+      const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+      // dome rays and ring of lights
+      const lines = document.getElementById("domeLines"), lights = document.getElementById("domeLights");
+      for (let i = 0; i < 24; i++) {
+        const a = i / 24 * Math.PI * 2;
+        lines.appendChild(el("line", { x1: 300 + Math.cos(a) * 30, y1: 62 + Math.sin(a) * 12, x2: 300 + Math.cos(a) * 112, y2: 62 + Math.sin(a) * 43 }));
+      }
+      for (let i = 0; i < 44; i++) {
+        const a = i / 44 * Math.PI * 2;
+        lights.appendChild(el("circle", { cx: 300 + Math.cos(a) * 132, cy: 66 + Math.sin(a) * 54, r: 1.6 }));
+      }
+      // rows of desks fanning out from the podium
+      const seats = document.getElementById("seats");
+      for (let row = 0; row < 7; row++) {
+        const y = 340 + row * 15, half = 120 + row * 60, count = 8 + row * 3, w = 9 + row * 2.2;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1), x = 300 - half + t * half * 2;
+          if (Math.abs(x - 300) < 26 + row * 4) continue; // centre aisle
+          const curve = Math.pow((x - 300) / (half + 40), 2) * -18;
+          seats.appendChild(el("rect", { x: x - w / 2, y: y + curve, width: w, height: 5 + row * 0.9, rx: 1.5, fill: row % 2 ? "#a7834f" : "#b8925a" }));
+          seats.appendChild(el("rect", { x: x - w / 2, y: y + curve + 4 + row * 0.9, width: w, height: 2, fill: "#000", opacity: .25 }));
+        }
+      }
+    })();
+
+    // Words from the speeches rising from the podium (bigger = higher peak)
+    function riseWords(W) {
+      const g = document.getElementById("words");
+      const list = ["peace", "nuclear", "climate change", "terrorism", "refugee", "pandemic", "human rights", "democracy", "poverty", "women"];
+      list.forEach((w, i) => {
+        const peak = Math.max(...W[w].share.filter(v => v != null));
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", 300 + ((i % 5) - 2) * 62 + (i % 2 ? 14 : -14));
+        t.setAttribute("y", 262);
+        t.setAttribute("font-size", 11 + peak / 9);
+        t.setAttribute("fill", i % 3 === 0 ? "#f2c14e" : "#f4efe2");
+        t.setAttribute("class", "rise");
+        t.style.animationDelay = (i * 0.9) + "s";
+        t.textContent = w;
+        g.appendChild(t);
+      });
+    }
+
+
+    // ---------- Row of flagpoles (flags of countries that spoke most often) ----------
+    function drawFlags(C) {
+      const row = document.getElementById("flagsRow");
+      const list = Object.values(C.countries).filter(c => c.iso2 && c.id && c.speeches >= 55)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      row.innerHTML = list.map((c, i) => {
+        const h = 120 + (i % 3) * 18;
+        return `<div class="pole" style="height:${h}px"><div class="flag" style="animation-delay:${(i % 7) * 0.35}s"><img src="https://flagcdn.com/w80/${c.iso2}.png" alt="" loading="lazy" onerror="this.remove()"></div></div>`;
+      }).join("");
+    }
+
+
+    // ---------- 3D globe (NASA Blue Marble photo of Earth) ----------
+    const WORLD = fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(r => r.json());
+    const TEX = "https://cdn.jsdelivr.net/npm/three-globe@2.45.7/example/img/";
+
+    function startGlobe(C) {
+      const el = document.getElementById("globe");
+      if (typeof Globe !== "function") return;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      const flagImg = iso2 => iso2 ? `<img src="https://flagcdn.com/w40/${esc(iso2)}.png" alt="">` : "";
+      const TOPICS = ["nuclear", "terrorism", "climate change", "refugee", "pandemic", "human rights"];
+      let topic = "nuclear", picked = null, resumeTimer = null;
+
+      WORLD.then(world => {
+        const byId = {};
+        Object.entries(C.countries).forEach(([code, c]) => { if (c.id) byId[c.id] = code; });
+        const shapes = topojson.feature(world, world.objects.countries).features.filter(f => f.id !== "010");
+        // centre point of every UN country (a few spread-out countries placed by hand)
+        const fix = { USA: [39, -98], CAN: [57, -100], RUS: [60, 95], FRA: [46.6, 2.4], NOR: [61, 9] };
+        const places = {};
+        shapes.forEach(f => {
+          const code = byId[f.id];
+          if (!code) return;
+          const [lng, lat] = fix[code] ? [fix[code][1], fix[code][0]] : d3.geoCentroid(f);
+          places[code] = { code, lat, lng, name: C.countries[code].name, iso2: C.countries[code].iso2 };
+        });
+        const val = code => { const r = C.rates[topic][code]; return r ? r[r.length - 1] : 0; };
+        const ranked = () => Object.keys(places).sort((a, b) => val(b) - val(a));
+
+        // two tilted "orbit" rings drawn high above the Earth
+        const ring = (tilt, turn) => Array.from({ length: 181 }, (_, i) => {
+          const a = i / 180 * 2 * Math.PI;
+          const x = Math.cos(a), y = Math.sin(a) * Math.cos(tilt), z = Math.sin(a) * Math.sin(tilt);
+          return [Math.asin(z) * 180 / Math.PI, Math.atan2(y, x) * 180 / Math.PI + turn];
         });
 
-        // Create the chart
-        const chart = new Chart(document.getElementById("chart"), {
-          type: "line",
-          data: {
-            labels: data.years,
-            datasets: [{
-              data: [],
-              borderColor: "#ff3b3b",
-              borderWidth: 2,
-              pointRadius: 0,
-              tension: 0.2
-            }]
-          },
-          options: {
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { ticks: { color: "#9a9a96", maxTicksLimit: 10 }, grid: { color: "#333" } },
-              y: { min: 0, max: 100,
-                   ticks: { color: "#9a9a96", callback: v => v + "%" },
-                   grid: { color: "#333" } }
-            }
-          }
-        });
-
-        // Show the chosen word
-        function show(word) {
-          chart.data.datasets[0].data = data.words[word].share;
-          chart.data.datasets[0].label = word;
-          chart.update();
+        // red map pin, made as a small HTML element that sits on the globe
+        function makePin(d) {
+          const big = d.big;
+          const box = document.createElement("div");
+          box.className = "pin" + (big ? " big" : "");
+          box.title = d.name;
+          box.innerHTML = `<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 33C12 33 2 19.5 2 12a10 10 0 0 1 20 0c0 7.5-10 21-10 21z" fill="#e4483e" stroke="#7a1410" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>` +
+            (big ? "" : `<span>${esc(d.name)}</span>`);
+          box.addEventListener("click", e => { e.stopPropagation(); pick(d.code); });
+          return box;
         }
 
-        select.addEventListener("change", () => show(select.value));
-        select.value = "climate change";
-        show("climate change");
-      });
-  </script>
+        const globe = Globe()(el)
+          .backgroundImageUrl(TEX + "night-sky.png")
+          .globeImageUrl(TEX + "earth-blue-marble.jpg")
+          .bumpImageUrl(TEX + "earth-topology.png")
+          .showAtmosphere(true).atmosphereColor("#5b9ee8").atmosphereAltitude(0.2)
+          // invisible country shapes: outline glows on hover, click to pick
+          .polygonsData(shapes).polygonAltitude(0.004)
+          .polygonCapColor(f => byId[f.id] && byId[f.id] === picked ? "rgba(228,72,62,0.28)" : "rgba(0,0,0,0)")
+          .polygonSideColor(() => "rgba(0,0,0,0)")
+          .polygonStrokeColor(() => "rgba(244,239,226,0.18)")
+          .polygonLabel(f => {
+            const code = byId[f.id]; if (!code) return "";
+            const c = C.countries[code];
+            return `<div class="globe-tip">${flagImg(c.iso2)}<strong>${esc(c.name)}</strong><br>"${esc(topic)}": ${val(code)} per 10,000 words</div>`;
+          })
+          .onPolygonHover(f => {
+            globe.polygonStrokeColor(g => g === f ? "rgba(242,193,78,0.95)" : "rgba(244,239,226,0.18)");
+            el.style.cursor = f ? "pointer" : "grab";
+          })
+          .onPolygonClick(f => { if (byId[f.id]) pick(byId[f.id]); })
+          // red pins
+          .htmlElementsData([]).htmlLat("lat").htmlLng("lng").htmlAltitude(0.01).htmlElement(makePin)
+          // pulsing ring under the chosen country
+          .ringColor(() => t => `rgba(228,72,62,${1 - t})`).ringMaxRadius(5).ringPropagationSpeed(2.5).ringRepeatPeriod(900)
+          // orbits
+          .pathsData([ring(0.5, 0), ring(-0.9, 70)]).pathPoints(d => d).pathPointLat(d => d[0]).pathPointLng(d => d[1]).pathPointAlt(0.35)
+          .pathColor(() => ["rgba(244,239,226,0.05)", "rgba(244,239,226,0.45)"])
+          .pathDashLength(0.4).pathDashGap(0.08).pathDashAnimateTime(still ? 0 : 16000);
 
+        const size = () => globe.width(el.clientWidth).height(el.clientHeight);
+        size();
+        new ResizeObserver(size).observe(el);
+
+        const ctl = globe.controls();
+        ctl.enableZoom = false;            // the page still scrolls; zoom with the buttons or by clicking a country
+        ctl.autoRotate = !still;
+        ctl.autoRotateSpeed = 0.5;
+        const wide = () => window.innerWidth > 860;
+        globe.pointOfView({ lat: 22, lng: 60, altitude: wide() ? 2.7 : 2.4 });
+
+        function drawPins() {
+          const top = ranked().slice(0, 8);
+          if (picked && !top.includes(picked)) top.push(picked);
+          globe.htmlElementsData(top.map(code => ({ ...places[code], big: code === picked })));
+          globe.ringsData(picked ? [places[picked]] : []).ringLat("lat").ringLng("lng");
+          globe.polygonCapColor(globe.polygonCapColor());
+        }
+
+        function card() {
+          const box = document.getElementById("countryCard");
+          if (!picked) { box.hidden = true; return; }
+          const c = C.countries[picked], rank = ranked().indexOf(picked) + 1;
+          box.hidden = false;
+          box.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>
+            <div class="cc-name">${flagImg(c.iso2)}${esc(c.name)}</div>
+            <div class="cc-num">${val(picked)}<small> mentions of "${esc(topic)}" per 10,000 words</small></div>
+            <div class="cc-row"><span>Rank for this topic</span><b>${rank} of ${Object.keys(places).length}</b></div>
+            <div class="cc-row"><span>Speeches in the data</span><b>${c.speeches}</b></div>`;
+          box.querySelector(".x").addEventListener("click", () => { picked = null; drawPins(); card(); ctl.autoRotate = !still; globe.pointOfView({ altitude: wide() ? 2.7 : 2.4 }, 900); });
+        }
+
+        function pick(code) {
+          picked = code;
+          const p = places[code];
+          ctl.autoRotate = false;
+          clearTimeout(resumeTimer);
+          globe.pointOfView({ lat: p.lat, lng: p.lng, altitude: 1.3 }, 1200);
+          drawPins();
+          card();
+          document.getElementById("hudCoords").innerHTML = `${esc(p.name.toUpperCase())}&nbsp;&nbsp;LAT ${p.lat.toFixed(2)}&nbsp;&nbsp;LNG ${p.lng.toFixed(2)}`;
+        }
+
+        // zoom buttons
+        const zoom = f => { const a = globe.pointOfView().altitude; globe.pointOfView({ altitude: Math.min(4, Math.max(0.6, a * f)) }, 500); };
+        document.getElementById("zoomIn").addEventListener("click", () => zoom(0.7));
+        document.getElementById("zoomOut").addEventListener("click", () => zoom(1.4));
+
+        function show() {
+          drawPins();
+          card();
+          const top = ranked().slice(0, 3).map(c => places[c].name).join(", ");
+          document.getElementById("globeKey").textContent = `Red pins mark the 8 countries that mention "${topic}" most (top 3: ${top}). Click any country to fly to it.`;
+          document.querySelectorAll("#chips button").forEach(b => b.classList.toggle("on", b.dataset.t === topic));
+        }
+        const chips = document.getElementById("chips");
+        chips.innerHTML = TOPICS.map(t => `<button type="button" data-t="${t}">${t}</button>`).join("");
+        chips.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { topic = b.dataset.t; show(); } });
+        show();
+      });
+    }
+
+    // ---------- World map ----------
+    function startMap(C) {
+      const box = document.getElementById("mapBox"), svg = d3.select("#mapSvg"), tip = document.getElementById("tip");
+      const mapWord = document.getElementById("mapWord"), mapPeriod = document.getElementById("mapPeriod");
+      Object.keys(C.rates).forEach(w => mapWord.add(new Option(w, w)));
+      mapWord.value = "nuclear";
+      mapPeriod.add(new Option("All years", "all"));
+      C.decades.forEach((d, i) => mapPeriod.add(new Option(d + "s", i)));
+      const byId = {};
+      Object.entries(C.countries).forEach(([code, c]) => { if (c.id) byId[c.id] = code; });
+      const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      const flag = c => c.iso2 ? `<img src="https://flagcdn.com/w40/${esc(c.iso2)}.png" alt="" onerror="this.remove()">` : "";
+
+      WORLD.then(world => {
+        const land = topojson.feature(world, world.objects.countries).features.filter(f => f.id !== "010");
+        const proj = d3.geoEqualEarth().fitSize([960, 470], { type: "FeatureCollection", features: land });
+        const path = d3.geoPath(proj);
+        const shapes = svg.append("g").selectAll("path").data(land).join("path").attr("class", "land").attr("d", path);
+
+        function value(code) {
+          const row = C.rates[mapWord.value][code];
+          if (!row) return null;
+          return mapPeriod.value === "all" ? row[row.length - 1] : row[+mapPeriod.value];
+        }
+        function draw() {
+          const vals = Object.keys(C.countries).map(value).filter(v => v != null).sort(d3.ascending);
+          const max = d3.quantile(vals, 0.95) || 1;
+          const color = d3.scaleSequential(d3.interpolateRgb("#22344f", "#f2c14e")).domain([0, max]).clamp(true);
+          shapes.attr("fill", f => { const v = value(byId[f.id]); return v == null ? "#1a2638" : color(v); });
+          document.getElementById("scaleMax").textContent = `(${max.toFixed(1)}+ per 10k words)`;
+          const top = Object.keys(C.countries).map(code => ({ code, v: value(code) }))
+            .filter(d => d.v != null && C.countries[d.code].speeches >= 5)
+            .sort((a, b) => b.v - a.v).slice(0, 10);
+          document.getElementById("topList").innerHTML = top.map(d => {
+            const c = C.countries[d.code];
+            return `<li><span>${flag(c)}${esc(c.name)}</span><em>${d.v}</em></li>`;
+          }).join("");
+        }
+        function showTip(e, f) {
+          const code = byId[f.id], c = code && C.countries[code], v = code ? value(code) : null;
+          const r = box.getBoundingClientRect();
+          tip.innerHTML = c ? `<strong>${flag(c)}${esc(c.name)}</strong><br>${v == null ? "No speeches in this period" : `${v} mentions per 10,000 words`}` : "No data";
+          tip.style.display = "block";
+          tip.style.left = Math.max(4, Math.min(e.clientX - r.left + 12, r.width - 230)) + "px";
+          tip.style.top = (e.clientY - r.top + 12) + "px";
+        }
+        shapes.on("mousemove", showTip).on("click", showTip).on("mouseleave", () => tip.style.display = "none");
+        mapWord.addEventListener("change", draw);
+        mapPeriod.addEventListener("change", draw);
+        draw();
+      }).catch(() => { box.insertAdjacentHTML("beforeend", "<p class='hint'>The world map could not load.</p>"); });
+    }
+
+    fetch("un_countries.json").then(r => r.json()).then(C => { drawFlags(C); startMap(C); startGlobe(C); })
+      .catch(() => { document.getElementById("mapBox").insertAdjacentHTML("beforeend", "<p class='hint'>Add un_countries.json to the repo to see the map.</p>"); });
+
+    // ---------- Chart look ----------
+    const GRID = "#1f2f4a", TICK = "#9aa6b8";
+    Chart.defaults.font.family = '"Inter Tight", system-ui, sans-serif';
+    Chart.defaults.color = TICK;
+
+    fetch("un_words.json")
+      .then(r => r.json())
+      .then(data => start(data))
+      .catch(() => {
+        document.getElementById("hint").textContent = "The data file could not be loaded. Check that un_words.json is in the same folder as this page.";
+      });
+
+    function start(data) {
+      const years = data.years;
+      const W = data.words;
+      const at = (word, year, key = "share") => W[word][key][years.indexOf(year)];
+      riseWords(W);
+
+      // ----- Hero chart: the five stories on one chart -----
+      const heroWords = [
+        ["terrorism", "#e4483e"], ["nuclear", "#f2c14e"], ["climate change", "#2fa36b"],
+        ["refugee", "#5b9ee8"], ["pandemic", "#f4efe2"]
+      ];
+      new Chart(document.getElementById("heroChart"), {
+        type: "line",
+        data: {
+          labels: years,
+          datasets: heroWords.map(([w, c]) => ({
+            label: w, data: W[w].share, borderColor: c, borderWidth: 1.6, tension: 0.25,
+            pointRadius: ctx => (EVENTS[w] && EVENTS[w][years[ctx.dataIndex]]) ? 3.5 : 0,
+            pointBackgroundColor: c
+          }))
+        },
+        options: {
+          maintainAspectRatio: false,
+          interaction: { mode: "nearest", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, boxHeight: 2, padding: 12 } },
+            tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}%` } }
+          },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8 }, grid: { color: GRID } },
+            y: { min: 0, max: 100, ticks: { callback: v => v + "%", maxTicksLimit: 5 }, grid: { color: GRID } }
+          }
+        }
+      });
+
+      // ----- Story cards with mini charts -----
+      const cards = document.getElementById("cards");
+      cards.innerHTML = STORIES.map((s, i) => `
+        <button class="card" type="button" data-word="${s.word}">
+          <span class="word">${s.type} · "${s.word}"</span>
+          <span class="num">${Math.round(at(s.word, s.year))}%<small>in ${s.year}</small></span>
+          <h3>${s.title}</h3>
+          <p>${s.text}</p>
+          <div class="spark"><canvas id="spark${i}"></canvas></div>
+          <span class="go">Explore this topic →</span>
+        </button>`).join("");
+      STORIES.forEach((s, i) => {
+        new Chart(document.getElementById("spark" + i), {
+          type: "line",
+          data: { labels: years, datasets: [{
+            data: W[s.word].share, borderColor: "#7f93b3", borderWidth: 1.4, tension: 0.25,
+            pointRadius: ctx => years[ctx.dataIndex] === s.year ? 4 : 0, pointBackgroundColor: "#e2b350", pointBorderColor: "#e2b350"
+          }] },
+          options: {
+            maintainAspectRatio: false, events: [],
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: { x: { display: false }, y: { display: false, min: 0, max: 100 } }
+          }
+        });
+      });
+      cards.addEventListener("click", e => {
+        const card = e.target.closest(".card");
+        if (!card) return;
+        wordA.value = card.dataset.word;
+        wordB.value = "";
+        setMode("world");
+        document.getElementById("explore").scrollIntoView();
+      });
+
+      // ----- Explorer -----
+      const wordA = document.getElementById("wordA");
+      const wordB = document.getElementById("wordB");
+      Object.keys(W).forEach(w => {
+        wordA.add(new Option(w, w));
+        wordB.add(new Option(w, w));
+      });
+      wordA.value = "climate change";
+      let mode = "world";
+
+      const mainChart = new Chart(document.getElementById("mainChart"), {
+        type: "line",
+        data: { labels: years, datasets: [] },
+        options: {
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: {
+              label: c => mode === "world" ? `${c.dataset.label}: ${c.parsed.y}% of speeches` : `${c.dataset.label}: ${c.parsed.y} per 10,000 words`,
+              afterBody: items => {
+                const year = years[items[0].dataIndex];
+                const ev = EVENTS[wordA.value] && EVENTS[wordA.value][year];
+                return ev ? ["", ev] : [];
+              }
+            } }
+          },
+          scales: {
+            x: { ticks: { maxTicksLimit: 10 }, grid: { color: GRID } },
+            y: { min: 0, grid: { color: GRID } }
+          }
+        }
+      });
+
+      function line(label, values, color, marks) {
+        return {
+          label, data: values, borderColor: color, backgroundColor: color, borderWidth: 2.2, tension: 0.2, spanGaps: false,
+          pointRadius: ctx => (marks && marks[years[ctx.dataIndex]]) ? 5 : 0,
+          pointHoverRadius: 5
+        };
+      }
+
+      function draw() {
+        const a = wordA.value, b = wordB.value, marks = EVENTS[a];
+        let sets, keys;
+        if (mode === "world") {
+          sets = [line(a, W[a].share, "#e2b350", marks)];
+          keys = [[a, "#e2b350"]];
+          if (b && b !== a) { sets.push(line(b, W[b].share, "#5b9ee8")); keys.push([b, "#5b9ee8"]); }
+          mainChart.options.scales.y.max = 100;
+          mainChart.options.scales.y.ticks = { callback: v => v + "%" };
+          document.getElementById("hint").textContent = "Share of all speeches each year that mention the topic at least once.";
+        } else {
+          sets = [line("Pakistan", W[a].pak_per10k, "#2fa36b", marks), line("All countries", W[a].world_per10k, "#9aa6b8")];
+          keys = [["Pakistan", "#2fa36b"], ["All countries", "#9aa6b8"]];
+          mainChart.options.scales.y.max = undefined;
+          mainChart.options.scales.y.ticks = { callback: v => v };
+          document.getElementById("hint").textContent = `Mentions of "${a}" per 10,000 words. Pakistan gives one speech a year, so its line jumps around more.`;
+        }
+        mainChart.data.datasets = sets;
+        mainChart.update();
+        readout();
+        document.getElementById("legend").innerHTML = keys.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
+        const ev = marks ? Object.entries(marks) : [];
+        document.getElementById("events").innerHTML = ev.map(([y, t]) =>
+          `<li><b>${y}</b><span>${t} — ${Math.round(at(a, +y))}% of speeches</span></li>`).join("");
+      }
+
+
+      // big numbers above the chart: latest year, change since 10 years before, and the peak
+      function readout() {
+        const a = wordA.value, last = years[years.length - 1];
+        const box = document.getElementById("readout");
+        if (mode === "world") {
+          const v = W[a].share, now = v[v.length - 1], before = v[v.length - 11];
+          let pk = 0; v.forEach((x, i) => { if (x != null && x > v[pk]) pk = i; });
+          const diff = Math.round(now - before);
+          box.innerHTML = `<div class="now"><strong>${Math.round(now)}%</strong>of speeches in ${last} (latest year)</div>
+            <div><strong>${diff > 0 ? "+" : ""}${diff}</strong>points since ${years[years.length - 11]}</div>
+            <div><strong>${Math.round(v[pk])}%</strong>peak, in ${years[pk]}</div>`;
+        } else {
+          const p = W[a].pak_per10k, w = W[a].world_per10k;
+          box.innerHTML = `<div class="now"><strong>${p[p.length - 1] ?? "–"}</strong>Pakistan, per 10,000 words in ${last}</div>
+            <div><strong>${w[w.length - 1]}</strong>all countries, per 10,000 words in ${last}</div>`;
+        }
+      }
+
+      function setMode(m) {
+        mode = m;
+        document.getElementById("modeWorld").classList.toggle("on", m === "world");
+        document.getElementById("modePak").classList.toggle("on", m === "pak");
+        wordB.disabled = m === "pak";
+        draw();
+      }
+
+      wordA.addEventListener("change", draw);
+      wordB.addEventListener("change", draw);
+      document.getElementById("modeWorld").addEventListener("click", () => setMode("world"));
+      document.getElementById("modePak").addEventListener("click", () => setMode("pak"));
+      draw();
+    }
+  }
+  </script>
 </body>
 </html>
