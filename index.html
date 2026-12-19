@@ -381,8 +381,8 @@
     <h2>How this was made</h2>
     <div class="method-hall">
       <figure class="hall-photo" id="hallPhoto" style="margin:0 0 12px">
-        <img src="images/hall.jpg" alt="The UN General Assembly hall in New York" onerror="document.getElementById('hallPhoto').remove(); document.getElementById('hallDrawing').hidden = false;">
-        <figcaption id="hallCredit">Photo: PHOTOGRAPHER NAME, LICENCE, via Wikimedia Commons</figcaption>
+        <img src="images/hall.jpg" alt="The UN General Assembly hall in New York" onerror="if (!this.dataset.tried) { this.dataset.tried = 1; this.src = 'images/hall.png'; } else { document.getElementById('hallPhoto').remove(); document.getElementById('hallDrawing').hidden = false; }">
+        <figcaption id="hallCredit">Photo: Patrick Gruban, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, via Wikimedia Commons</figcaption>
       </figure>
       <div id="hallDrawing" hidden>
     <figure class="hall" style="margin:0 0 30px" aria-label="Illustration of the UN General Assembly hall, with words from the speeches rising from the podium">
